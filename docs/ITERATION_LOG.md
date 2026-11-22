@@ -463,3 +463,15 @@ locally byte-for-byte). For each held-out study the constant run of its chosen s
   local-variance in rounds of 5 at 10%, +0.034), 25 negative. Appendix O also has a designs/policies table.
 - Abstract trimmed to 2,093 characters. Main body 12 pages after trimming RQ3, headroom, discussion, conclusion;
   30 pages total. Supplement 100 files, 30/30 tables reproduce.
+
+## Iteration 17 — readability rewrite of the main body  [2026-11-22; text only, no new numbers]
+- Introduction restructured as problem -> why it matters (turnaround cost) -> why existing evaluations do not answer
+  it -> why the answer may depend on the goal -> four safeguards and what we did for each -> RQs -> findings ->
+  contributions.
+- Methods opens with a short paragraph mapping each component to a safeguard; the registration paragraph now tells
+  the stage progression (each stage closes a gap the previous left: stage 1 hindsight benchmark + error-reduction
+  turned out fixed -> stage 2 feasible design, residual policy, ablations -> stage 3 hybrids -> stage 4 five
+  weaknesses, as in docs/STAGE4_PLAN.md); family sizes now live in Appendix O.
+- Results and Discussion paragraphs rewritten as question/setup -> evidence -> concluding sentence.
+- To keep the main body at 12 pages: Robustness folded into Stage 4, slide-selection rules moved to Appendix A,
+  related-work and Implications/Limitations repetition trimmed. Tables, figures, and supplement unchanged.
