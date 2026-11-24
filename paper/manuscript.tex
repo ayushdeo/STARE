@@ -409,12 +409,12 @@ design, by $0.003$ PCC at 20\% (post hoc); the hindsight benchmark exceeded it b
 is the non-adaptive design chosen on the other studies; ``hindsight'' is the hindsight benchmark. ``Residual,
 perm.'' is the residual policy given permuted feedback.}
 \label{tab:q1abs}
-\fittable{\input{generated/r2_q1_abs.tex}}
+\fittable{\input{generated/stage2_q1_abs.tex}}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_r2.pdf}
+\includegraphics[width=\textwidth]{fig_stage2.pdf}
 \caption{Stage-2 margins over 22 slides, mean and unadjusted 95\% CI resampling studies. (a) Reconstruction margin
 over the feasible design. (b) Detection-recall margin of the local-variance policy over its permuted-feedback
 version, the feasible design, and the diversity sampler. (c) Spiked control: residual policy minus feasible design
@@ -452,7 +452,7 @@ ROI-seeking port did not improve on the coverage designs in stage 1 and is not a
 ($n/N$ for $n$ of $N$ regions). ``Informative'', ``permuted'', and ``constant'' denote the local-variance policy
 with informative, permuted, and constant feedback. The oracle profiles regions in order of true heterogeneity.}
 \label{tab:q2abs}
-\fittable{\small\input{generated/r2_q2_abs.tex}}
+\fittable{\small\input{generated/stage2_q2_abs.tex}}
 \end{table}
 
 \subsection{RQ3: Feedback on top of a fixed design}
@@ -480,7 +480,7 @@ The 50\% and 80\% hybrids take that share of regions from the base design and th
 with unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted over the 20 primary margins; MDE$_H$ at 80\% power
 and $\alpha=0.05/20$.}
 \label{tab:s3}
-\fittable{\input{generated/s3_primary.tex}}
+\fittable{\input{generated/stage3_primary.tex}}
 \end{table}
 
 
@@ -544,7 +544,7 @@ policy; the tuned policy's settings are chosen for each held-out study on the ot
 unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted within the registered family (12 common-set margins; 4
 tuning margins).}
 \label{tab:s4}
-\fittable{\input{generated/s4_main.tex}}
+\fittable{\input{generated/stage4_main.tex}}
 \end{table}
 
 
@@ -748,7 +748,7 @@ The leave-one-study-out choice selected $k$-means for reconstruction at 0.5--1\%
 \caption{Designs chosen on the other studies (number of held-out studies, of 18) and the difference between the
 hindsight benchmark and the feasible design for reconstruction (unadjusted 95\% CI resampling studies).}
 \label{tab:loso}
-\fittable{\input{generated/r2_loso.tex}}
+\fittable{\input{generated/stage2_feasible.tex}}
 \end{table}
 
 \section{Inference for the feasible design}
@@ -783,7 +783,7 @@ sign-flip $p$). Post hoc.}
 resampling studies; $p_H$ Holm-adjusted over the 18 stage-2 primary margins; MDE$_H$ at 80\% power and
 $\alpha=0.05/18$.}
 \label{tab:q2}
-\fittable{\input{generated/r2_q2_margins.tex}}
+\fittable{\input{generated/stage2_q2_margins.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -792,7 +792,7 @@ $\alpha=0.05/18$.}
 unadjusted 95\% CI resampling studies. $p_H$: Holm-adjusted within the stage-2 primary or secondary family; $p$:
 unadjusted (post hoc).}
 \label{tab:q1}
-\fittable{\input{generated/r2_q1_margins.tex}}
+\fittable{\input{generated/stage2_q1_margins.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -800,7 +800,7 @@ unadjusted (post hoc).}
 \caption{Stage-2 secondary margins, 22 slides. Unadjusted 95\% CIs resampling studies; $p_H$ Holm-adjusted over the
 secondary family.}
 \label{tab:secondary}
-\fittable{\small\input{generated/r2_secondary.tex}}
+\fittable{\small\input{generated/stage2_secondary.tex}}
 \end{table}
 
 \section{Spiked positive control}
@@ -812,7 +812,7 @@ secondary family.}
 feasible design, by spike amplitude and budget (PCC; unadjusted 95\% CIs resampling studies). The registered success
 criterion was a positive margin with a CI excluding zero at $a_{\mathrm{spike}}=2$.}
 \label{tab:spike}
-\fittable{\input{generated/r2_spike.tex}}
+\fittable{\input{generated/stage2_spike.tex}}
 \end{table}
 
 \section{Stage-3 absolute values, batched acquisition, secondary family, and permutation seeds}
@@ -820,7 +820,7 @@ criterion was a positive margin with a CI excluding zero at $a_{\mathrm{spike}}=
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.88\textwidth]{fig_s3.pdf}
+\includegraphics[width=0.88\textwidth]{fig_stage3.pdf}
 \caption{Hybrid minus its base design, 22 slides, mean and unadjusted 95\% CI resampling studies.
 ``Informative'' hybrids receive the measured values (primary); the permuted series is the 50\% hybrid given
 permuted feedback, averaged over two seeds (descriptive). Base designs as in Table~\ref{tab:s3}.}
@@ -833,7 +833,7 @@ permuted feedback, averaged over two seeds (descriptive). Base designs as in Tab
 at a time'' is the stage-2 sequential run. $\Delta$ with unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted
 over the 24 stage-3 secondary margins; permuted values averaged over two seeds.}
 \label{tab:batched}
-\fittable{\input{generated/s3_batched.tex}}
+\fittable{\input{generated/stage3_batched.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -842,7 +842,7 @@ over the 24 stage-3 secondary margins; permuted values averaged over two seeds.}
 feedback (two seeds averaged), and the feedback policy run alone for the whole budget (residual policy for
 reconstruction, local-variance for detection; stage-2 runs). Base designs as in Table~\ref{tab:s3}.}
 \label{tab:s3abs}
-\fittable{\small\input{generated/s3_abs.tex}}
+\fittable{\small\input{generated/stage3_abs.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -850,7 +850,7 @@ reconstruction, local-variance for detection; stage-2 runs). Base designs as in 
 \caption{Stage-3 secondary margins, 22 slides. Unadjusted 95\% CIs resampling studies; $p_H$ Holm-adjusted over the
 24 secondary margins. Permuted values are averaged over two seeds.}
 \label{tab:s3secondary}
-\fittable{\small\input{generated/s3_secondary.tex}}
+\fittable{\small\input{generated/stage3_secondary.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -859,7 +859,7 @@ reconstruction, local-variance for detection; stage-2 runs). Base designs as in 
 registered stage-2 run. SD is across the seed means; the seed-averaged margin uses the mean of the permuted runs,
 with an unadjusted 95\% CI resampling studies.}
 \label{tab:seeds}
-\fittable{\input{generated/s3_seeds.tex}}
+\fittable{\input{generated/stage3_seeds.tex}}
 \end{table}
 
 \section{Stage-4 secondary, tile-scale, and headroom results}
@@ -888,7 +888,7 @@ the stage-2 constant run at width 0.1.
 \caption{Stage-4 secondary margins on the common evaluation set, 22 slides. $\Delta$ with unadjusted 95\% CI
 resampling studies; $p_H$ Holm-adjusted over the 30 secondary margins; MDE$_H$ at 80\% power and $\alpha=0.05/30$.}
 \label{tab:s4secondary}
-\fittable{\small\input{generated/s4_E_secondary.tex}}
+\fittable{\small\input{generated/stage4_E_secondary.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -897,7 +897,7 @@ resampling studies; $p_H$ Holm-adjusted over the 30 secondary margins; MDE$_H$ a
 margins in tile-ROI recall. $\Delta$ with unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted within each
 family of 9; MDE$_H$ at 80\% power and $\alpha=0.05/9$.}
 \label{tab:s4tiles}
-\fittable{\small\input{generated/s4_T.tex}}
+\fittable{\small\input{generated/stage4_T.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -905,7 +905,7 @@ family of 9; MDE$_H$ at 80\% power and $\alpha=0.05/9$.}
 \caption{Ground-truth greedy bound (held-out PCC) against the best fixed design and the residual policy, one slide
 per tissue (descriptive). The bound selects on its own evaluation score and overstates what a policy could reach.}
 \label{tab:s4u}
-\fittable{\small\input{generated/s4_U.tex}}
+\fittable{\small\input{generated/stage4_U.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -915,7 +915,7 @@ constant-feedback version, run at the setting chosen for each study, and over th
 pool including it chose for every study at every budget; unadjusted 95\% CIs resampling studies, Holm over the four
 budgets. Selection-aware intervals repeat both leave-one-study-out choices in every bootstrap replicate.}
 \label{tab:s4posthoc}
-\fittable{\small\input{generated/s4_posthoc.tex}}
+\fittable{\small\input{generated/stage4_posthoc.tex}}
 \end{table}
 
 \section{Gene-set sensitivity}

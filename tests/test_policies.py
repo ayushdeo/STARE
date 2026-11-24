@@ -1,5 +1,6 @@
-"""Integration test: every policy runs end-to-end through the simulator on a synthetic slide,
-and the closed-loop metric is well-formed. Data-independent (no HEST/UNI needed)."""
+"""
+Every policy runs end to end through the simulator on a synthetic slide.
+"""
 import numpy as np
 import pytest
 
@@ -26,10 +27,9 @@ def make_slide(R=200, G=60, seed=0):
 @pytest.mark.parametrize("name", list(REGISTRY))
 def test_policy_runs_end_to_end(name):
     slide = make_slide()
-    # the residual policy reads the graph imputer's influence, so it is tested with that imputer
-    imp = build_imputer("graphflow") if name == "residual_guided" else KNNImputer(k=10)
+    imp = build_imputer("graphflow") if name == "residual" else KNNImputer(k=10)
     sim = AcquisitionSimulator(slide, imp, budget_fraction=0.10)
-    kw = {"imputer": imp} if name in ("greedy_ig", "residual_guided") else {}
+    kw = {"imputer": imp} if name in ("error_reduction", "residual") else {}
     policy = build_policy(name, **kw)
     state = sim.reset()
     steps = 0
@@ -44,15 +44,13 @@ def test_policy_runs_end_to_end(name):
 
 def test_closed_loop_flag_toggles_with_ablation():
     imp = build_imputer("knn")
-    full = build_policy("greedy_ig", imputer=imp)                       # closed loop on
-    ablated = build_policy("greedy_ig", imputer=imp, use_measured=False)  # closed loop off
+    full = build_policy("error_reduction", imputer=imp)
+    ablated = build_policy("error_reduction", imputer=imp, use_measured=False)
     assert full.closed_loop is True
     assert ablated.closed_loop is False
 
 
 def test_greedy_beats_random_on_structured_synthetic():
-    """Sanity (NOT a paper result): on a slide where expression correlates with image, the
-    greedy closed-loop policy should impute at least as well as random at equal budget."""
     slide = make_slide(seed=1)
     imp = KNNImputer(k=10)
 
@@ -64,13 +62,13 @@ def test_greedy_beats_random_on_structured_synthetic():
             s = sim.reveal(pol.select(s))
         return sim.score()["pcc_top50"]
 
-    greedy = run("greedy_ig", imputer=imp)
+    greedy = run("error_reduction", imputer=imp)
     rand = run("random")
-    assert greedy >= rand - 0.02   # allow tiny noise; expect greedy >= random
+    assert greedy >= rand - 0.02
 
 
 def test_morans_i_high_for_smooth_field():
     coords = np.stack(np.meshgrid(np.arange(10), np.arange(10)), -1).reshape(-1, 2).astype(float)
-    smooth = (coords[:, [0]] + coords[:, [1]])            # spatially smooth -> high Moran's I
+    smooth = (coords[:, [0]] + coords[:, [1]])
     noise = np.random.default_rng(0).normal(size=(100, 1))
     assert morans_i(smooth, coords, k=4) > morans_i(noise, coords, k=4)

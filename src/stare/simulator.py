@@ -1,12 +1,6 @@
 """
-Closed-loop region-acquisition simulator (WS-A).
-
-The environment for Option B: given a slide's full ST ground truth, the policy reveals
-regions one round at a time under a budget; after each round (and at the end) we impute
-the UNPROFILED regions and score reconstruction error. Wet-lab-free.
-
-STATUS: SKELETON. Interfaces are fixed; method bodies are TODO for the 4070 machine.
-See docs/SOURCE_OF_TRUTH.md §4 (formal objective) and docs/REPRODUCTION_PLAN.md §4 Stage 0.
+Retrospective acquisition simulator: a policy reveals regions up to a budget, one at a time or in rounds,
+and the imputer predicts the unprofiled regions from the revealed ones.
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -20,13 +14,13 @@ from . import config
 class Slide:
     """One slide's data on the common region grid."""
     tissue: str
-    region_coords: np.ndarray          # (R, 2) region centroids in microns
-    image_embeddings: np.ndarray       # (R, IMAGE_EMB_DIM) frozen UNI patch embeddings
-    expression: np.ndarray             # (R, G) log1p ground-truth expression (all genes)
-    hvg_idx: np.ndarray                # (N_HVG,) indices into G of top-50 HVG
+    region_coords: np.ndarray
+    image_embeddings: np.ndarray
+    expression: np.ndarray
+    hvg_idx: np.ndarray
     gene_names: Optional[list[str]] = None
     patient_id: Optional[str] = None
-    meta: Optional[dict] = None         # provenance: px size, unit mode, study/specimen, technology
+    meta: Optional[dict] = None
 
     @property
     def n_regions(self) -> int:
@@ -49,13 +43,12 @@ class AcquisitionSimulator:
     def __init__(self, slide: Slide, imputer, budget_fraction: float,
                  round_size: int = config.ACQUISITION_ROUND_SIZE):
         self.slide = slide
-        self.imputer = imputer                 # frozen; see imputer.py
+        self.imputer = imputer
         self.budget = int(round(budget_fraction * slide.n_regions))
         self.round_size = round_size
-        self.profiled: list[int] = []          # region indices measured so far (ordered)
+        self.profiled: list[int] = []
         self._mask = np.zeros(slide.n_regions, dtype=bool)
 
-    # -- lifecycle -----------------------------------------------------------
     def reset(self) -> "AcquisitionState":
         self.profiled = []
         self._mask[:] = False
@@ -76,7 +69,6 @@ class AcquisitionSimulator:
             self.profiled.append(int(i))
         return self._state()
 
-    # -- state exposed to the policy ----------------------------------------
     def _state(self) -> "AcquisitionState":
         return AcquisitionState(
             slide=self.slide,
@@ -85,7 +77,6 @@ class AcquisitionSimulator:
             budget=self.budget,
         )
 
-    # -- scoring -------------------------------------------------------------
     def score(self) -> dict:
         """Impute unprofiled regions from profiled ones, score vs ground truth."""
         state = self._state()
@@ -104,8 +95,8 @@ class AcquisitionState:
     """Everything a policy may condition on. The CLOSED LOOP = policy sees measured
     expression of profiled regions (slide.expression[profiled]), not just the image."""
     slide: Slide
-    profiled: np.ndarray               # (t,) indices measured so far
-    mask: np.ndarray                   # (R,) bool, True = profiled
+    profiled: np.ndarray
+    mask: np.ndarray
     budget: int
 
     @property

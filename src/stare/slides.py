@@ -1,13 +1,5 @@
 """
-Shared slide loading for the cross-slide experiments (05/09/10/12/13) with a PER-SLIDE cache.
-
-Replaces the per-tissue `slides_{tissue}_...pkl` cache, which ignored which sample IDs it held: after
-expanding config.HEST_SAMPLE_IDS the scripts would silently reload the old 7-slide pickle. Cache keys
-are now (sample_id, region mode, encoder), so adding or removing an ID is always reflected.
-
-Also returns the grouping needed by the revised statistics: `strata` (tissue) and `clusters` (HEST
-study; serial sections / same-study slides are not independent, so the bootstrap and sign-flip test
-resample whole studies -- see stats.paired_margin_summary).
+Loads the 22-slide set with a per-slide cache and returns the tissue and study grouping used for inference.
 """
 from __future__ import annotations
 
@@ -26,7 +18,6 @@ def _legacy_tissue_pickle(tissue: str) -> Path:
 
 
 def _migrate_legacy(tissue: str, log=print) -> None:
-    """Split an old per-tissue pickle into per-slide 'legacy' caches (no recompute)."""
     p = _legacy_tissue_pickle(tissue)
     if not p.exists():
         return
@@ -45,7 +36,7 @@ def load_one(sample_id: str, tissue: str, mode: str | None = None, log=print):
     if q.exists():
         log(f"[cache] {q}")
         return pickle.load(open(q, "rb"))
-    from . import data   # lazy: needs h5py/anndata/torch, only where a build is required (4070)
+    from . import data
     log(f"[build] {sample_id} ({tissue}, mode={mode}) ...")
     s = data.load_slide(sample_id, tissue, mode=mode)
     q.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +62,6 @@ def load_ci_slides(tissues=None, mode: str | None = None, log=print):
             slides.append(load_one(sid, tissue, mode, log))
             labels.append(f"{tissue}:{sid}")
             strata.append(tissue)
-            # unknown to the (possibly older public) metadata -> its own cluster (stated in the output)
             clusters.append(study_of.get(sid, f"unlisted:{sid}"))
             specimens.append(specimen_of.get(sid, f"unlisted:{sid}"))
     dup = {k for k in specimens if specimens.count(k) > 1 and not k.startswith("unlisted:")}

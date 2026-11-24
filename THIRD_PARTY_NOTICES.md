@@ -2,8 +2,8 @@
 
 ## SOFisher
 
-`artifacts/sofish_seed222_5m/` holds network weights and TensorBoard logs from a native training run of SOFisher
-(https://github.com/Heathcliff-Ng/SOFisher), and `sofisher_resume/apply_resume.py` patches a local SOFisher clone to
+`sofisher_native_run/` holds the TensorBoard logs of a native training run of SOFisher
+(https://github.com/Heathcliff-Ng/SOFisher), and `sofisher_resume_patch/apply_resume.py` patches a local SOFisher clone to
 add checkpoint and resume support. SOFisher is distributed under the MIT License:
 
 ```
@@ -34,5 +34,5 @@ SOFTWARE.
 
 HEST-1k (`MahmoodLab/hest`) and UNI2-h (`MahmoodLab/UNI2-h`) are gated on Hugging Face under their own terms. This
 repository contains no HEST data files or UNI weights. `results/` holds derived statistics and, in
-`sample_candidates.json`, a few metadata fields per selected slide (identifier, organ, platform, pixel size, spot
+`slide_selection.json`, a few metadata fields per selected slide (identifier, organ, platform, pixel size, spot
 count), the same information listed in the paper's slide table.

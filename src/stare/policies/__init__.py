@@ -1,12 +1,18 @@
-"""Acquisition policies. `select(state)` returns the next region index/indices to profile."""
+"""
+Acquisition policies and their registry. select(state) returns the next region to profile.
+
+Non-adaptive: random, grid, kmeans, oneshot, var_greedy, mi_greedy. Sequential fixed designs: error_reduction
+(and its maximum-uncertainty variant). Feedback policies: residual, local_variance. Competitor objectives:
+diversity, roi_seeking. Wrappers: FeedbackAblation, HybridPolicy.
+"""
 from .base import Policy
 from .naive import RandomPolicy, GridPolicy, VariancePolicy, KMeansImagePolicy
-from .oneshot import OneShotSpatialFinderPolicy
-from .greedy_ig import GreedyInfoGainPolicy
+from .oneshot import OneShotPolicy
+from .error_reduction import ErrorReductionPolicy
 from .placement import VarianceGreedyPolicy, MIGreedyPolicy
-from .value_greedy import ValueGreedyPolicy
-from .competitors import SCR2STDiversityPolicy, SOFisherROIPolicy
-from .residual_guided import ResidualGuidedPolicy
+from .local_variance import LocalVariancePolicy
+from .competitors import DiversityPolicy, ROISeekingPolicy
+from .residual import ResidualPolicy
 from .feedback import FeedbackAblation
 from .hybrid import HybridPolicy
 
@@ -15,14 +21,14 @@ REGISTRY = {
     "grid": GridPolicy,
     "variance": VariancePolicy,
     "kmeans": KMeansImagePolicy,
-    "oneshot": OneShotSpatialFinderPolicy,       # SpatialFinder-style — PRIMARY competitor
-    "var_greedy": VarianceGreedyPolicy,          # Krause non-adaptive placement (variance)
-    "mi_greedy": MIGreedyPolicy,                 # Krause non-adaptive placement (mutual information)
-    "greedy_ig": GreedyInfoGainPolicy,           # ours (closed-loop, uncertainty/error-reduction)
-    "value_greedy": ValueGreedyPolicy,           # value-conditioned adaptive (selection uses measured y)
-    "scr2st": SCR2STDiversityPolicy,             # harmonized SCR2-ST (diversity+coverage, non-adaptive)
-    "sofisher": SOFisherROIPolicy,               # harmonized SOFisher (ROI-seeking, adaptive)
-    "residual_guided": ResidualGuidedPolicy,     # value-conditioned, aligned with reconstruction error (needs graphflow)
+    "oneshot": OneShotPolicy,
+    "var_greedy": VarianceGreedyPolicy,
+    "mi_greedy": MIGreedyPolicy,
+    "error_reduction": ErrorReductionPolicy,
+    "local_variance": LocalVariancePolicy,
+    "diversity": DiversityPolicy,
+    "roi_seeking": ROISeekingPolicy,
+    "residual": ResidualPolicy,
 }
 
 

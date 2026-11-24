@@ -1,7 +1,6 @@
-"""Naive region-sampling baselines (no reproduction needed; implemented directly).
-
-All are image-only / geometry-only and measured-expression-blind — floor references the
-closed-loop policy should clear."""
+"""
+Random, grid (farthest-point in space), and k-means (region nearest each centroid of the image embeddings).
+"""
 from __future__ import annotations
 import numpy as np
 from .base import Policy
@@ -31,7 +30,6 @@ class GridPolicy(Policy):
             centroid = coords.mean(axis=0)
             d = np.linalg.norm(coords[unprofiled] - centroid, axis=1)
             return int(unprofiled[np.argmin(d)])
-        # min distance to the profiled set, updated once per newly revealed region (no U x t matrix)
         prof = [int(i) for i in state.profiled]
         if getattr(self, "_mind", None) is None or prof[:len(self._done)] != self._done:
             self._mind, self._done = np.full(coords.shape[0], np.inf), []
@@ -59,7 +57,7 @@ class VariancePolicy(Policy):
         raise RuntimeError("no unprofiled region left")
 
 
-_KMEANS_ORDERS: dict = {}     # (id(embeddings), budget, seed) -> (embeddings, order)
+_KMEANS_ORDERS: dict = {}
 
 
 def _disk_memo(state, seed, build):
@@ -96,24 +94,18 @@ class KMeansImagePolicy(Policy):
         k = int(min(max(1, state.budget), R))
         km = KMeans(n_clusters=k, random_state=self.seed, n_init=10).fit(emb)
         order: list[int] = []
-        # one medoid per cluster (nearest region to each centroid), largest clusters first
         for c in np.argsort(-np.bincount(km.labels_, minlength=k)):
             members = np.where(km.labels_ == c)[0]
             if members.size == 0:
                 continue
             d = np.linalg.norm(emb[members] - km.cluster_centers_[c], axis=1)
             order.append(int(members[np.argmin(d)]))
-        # append any leftover regions (space runs past #clusters) by index
         seen = set(order)
         order += [i for i in range(R) if i not in seen]
         return order
 
     def select(self, state: AcquisitionState):
         if self._order is None:
-            # memoized per (slide, budget, seed): the order is measurement-blind, so it is identical
-            # across imputers and repeated runs (k-means with n_init=10 dominates the sweep's cost)
-            # keyed by the embedding array (the order's only input); holding it prevents id reuse, and
-            # copies of a slide that share the array (feedback view, spiked slides) share the entry
             emb = state.slide.image_embeddings
             key = (id(emb), int(state.budget), self.seed)
             hit = _KMEANS_ORDERS.get(key)

@@ -1,19 +1,6 @@
 """
-Cross-slide significance utilities (iteration 3).
-
-The single-slide sweep cannot tell a real +0.003 PCC margin from noise. These pure functions turn
-a set of PER-SLIDE paired metrics into an honest summary: the mean margin, a percentile bootstrap
-CI over slides, the sign split, and an exact two-sided sign-test p-value. Kept dependency-light
-(numpy + stdlib) and unit-tested offline so the CI math is verified without the HEST download.
-
-Small-n caveat baked into the reporting: with ~7 slides a bootstrap CI is wide and the sign test is
-weak — that is the honest state of the evidence, not a defect to paper over.
-
-Revision (revision point 5): slides from the same study / patient are not independent, and many
-margins are tested at once. Passing `clusters` (study per slide) and `strata` (tissue per slide) to
-`paired_margin_summary` adds a cluster bootstrap CI, a cluster-level sign-flip (randomization) test,
-and tissue-stratified estimates; `holm` adjusts a family of p-values. The slide-level fields are kept
-unchanged so earlier results remain comparable.
+Study-level inference: bootstrap intervals that resample whole studies, exact sign-flip tests over study
+sign patterns, Holm adjustment, and paired margin summaries.
 """
 from __future__ import annotations
 from math import comb
@@ -124,9 +111,6 @@ def stratified_summary(x, strata, clusters=None, B: int = 5000, alpha: float = 0
 
 def paired_margin_summary(a_per_slide, b_per_slide, B: int = 5000, alpha: float = 0.05,
                           seed: int = 0, clusters=None, strata=None) -> dict:
-    """Summarize the paired margin (a - b) across slides. a,b are aligned per-slide metric arrays
-    (e.g. ours vs mi_greedy pcc_top50, one value per slide). Returns mean, bootstrap CI, sign split,
-    exact sign-test p, and whether the CI excludes 0 (the honest 'is it real?' flag)."""
     a = np.asarray(a_per_slide, dtype=float)
     b = np.asarray(b_per_slide, dtype=float)
     if a.shape != b.shape:
@@ -152,7 +136,7 @@ def paired_margin_summary(a_per_slide, b_per_slide, B: int = 5000, alpha: float 
         out["n_clusters"] = len(set(clusters))
         out["cluster_ci95"] = [round(clo, 4), round(chi, 4)]
         out["cluster_ci_excludes_zero"] = bool(clo > 0 or chi < 0)
-        out["signflip_p"] = float(signflip_p(m, clusters, seed=seed))   # cluster-level; unrounded (feeds holm)
+        out["signflip_p"] = float(signflip_p(m, clusters, seed=seed))
     if strata is not None:
         out.update(stratified_summary(m, strata, clusters, B=B, alpha=alpha, seed=seed))
     return out

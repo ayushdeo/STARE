@@ -1,19 +1,6 @@
 """
-Principled NON-ADAPTIVE placement baselines [Krause, Guestrin & Singh, JMLR 2008].
-
-These are the CORRECT open-loop opponents for our closed-loop policy — the field's named methods
-for "choose locations to reconstruct a spatial field", with submodular (1-1/e)-optimality. They use
-ONLY the kernel over regions (a function of the image+space features), never the measured values —
-so they are genuinely non-adaptive. If our closed-loop policy cannot beat these, the agentic claim
-is honestly dead; if it can (under a learned imputer), the win is meaningful.
-
-Kernel: RBF on joint features = [PCA(image) standardized] (+) [unit-box coords], lengthscale L.
-Two criteria, both via an efficient incremental conditional-variance recursion (O(R*|A|) total):
-  * VarianceGreedy : add argmax posterior variance given selected (A-optimal-style space filling).
-  * MIGreedy       : add argmax  Var(y|A) / Var(y|all-others)  (Krause's mutual-information rule).
-
-Cost: one R x R kernel and (MI only) one O(R^3) inverse per slide, shared across policy instances;
-the order is extended lazily, so only the prefix the largest budget needs is computed.
+Variance-greedy and mutual-information-greedy placement with an RBF kernel on image and coordinate features
+(Krause et al., 2008). Non-adaptive: selections use only the kernel, never measured values.
 """
 from __future__ import annotations
 import numpy as np
@@ -48,10 +35,10 @@ def _median_lengthscale(F: np.ndarray, cap: int = 1000) -> float:
 
 
 def _rbf_kernel(F: np.ndarray, lengthscale_scale: float) -> np.ndarray:
-    ell = _median_lengthscale(F) * float(lengthscale_scale)   # scale factor x median heuristic
-    n2 = (F * F).sum(1)                                       # Gram form: no R x R x d temporary
+    ell = _median_lengthscale(F) * float(lengthscale_scale)
+    n2 = (F * F).sum(1)
     sq = np.clip(n2[:, None] + n2[None, :] - 2.0 * (F @ F.T), 0.0, None)
-    np.fill_diagonal(sq, 0.0)                                 # exact zeros (prior variance ties as before)
+    np.fill_diagonal(sq, 0.0)
     return np.exp(-sq / (2.0 * ell ** 2))
 
 
@@ -61,24 +48,22 @@ class _GreedyEngine:
     the budget, or what has been revealed). Rank-1 downdates are applied as one matrix product."""
 
     def __init__(self, slide, mi: bool, lengthscale: float, noise: float, pca_dim: int):
-        # keep only the inputs of the kernel (not the slide, whose expression matrix may be a large copy)
         self.emb, self.co, self.mi, self.noise = slide.image_embeddings, slide.region_coords, mi, noise
         K = _rbf_kernel(_joint_features(slide, pca_dim), lengthscale)
         self.K, R = K, K.shape[0]
-        self.v = np.diag(K).astype(np.float64).copy()   # conditional variance given selected
+        self.v = np.diag(K).astype(np.float64).copy()
         self.v_all = None
         if mi:
-            # Var(y | all-others): 1/diag(inv(K+noise I)). One O(R^3) inverse, offline, once per slide.
             P = np.linalg.inv(K + noise * np.eye(R))
             self.v_all = np.clip(1.0 / np.clip(np.diag(P), 1e-12, None), 1e-12, None)
-        self.U = np.zeros((max(16, R // 50), R))           # rank-1 downdate vectors (grown on demand)
+        self.U = np.zeros((max(16, R // 50), R))
         self.order: list[int] = []
         self.avail = np.ones(R, dtype=bool)
 
     def extend(self, n: int) -> None:
         R = self.K.shape[0]
         while len(self.order) < min(n, R):
-            crit = (self.v / self.v_all) if self.mi else self.v   # MI ratio vs raw variance
+            crit = (self.v / self.v_all) if self.mi else self.v
             a = int(np.argmax(np.where(self.avail, crit, -np.inf)))
             m = len(self.order)
             self.order.append(a); self.avail[a] = False
@@ -90,12 +75,11 @@ class _GreedyEngine:
             self.U[m] = u
 
 
-_ENGINES: dict = {}          # (id(embeddings), id(coords), mi, lengthscale, noise, pca_dim) -> _GreedyEngine
-_MAX_ENGINES = 2             # each holds an R x R kernel; keep memory bounded
+_ENGINES: dict = {}
+_MAX_ENGINES = 2
 
 
 def _engine(slide, mi, lengthscale, noise, pca_dim) -> _GreedyEngine:
-    # keyed by the kernel's inputs (embeddings, coordinates); the engine holds them, so ids cannot be reused
     key = (id(slide.image_embeddings), id(slide.region_coords), mi, lengthscale, noise, pca_dim)
     eng = _ENGINES.get(key)
     if eng is None or eng.emb is not slide.image_embeddings or eng.co is not slide.region_coords:
@@ -114,7 +98,7 @@ class _PlacementBase(Policy):
     def __init__(self, lengthscale: float = config.PLACEMENT_LENGTHSCALE,
                  noise: float = config.PLACEMENT_NOISE, pca_dim: int = config.PLACEMENT_PCA_DIM):
         self.lengthscale, self.noise, self.pca_dim = lengthscale, noise, pca_dim
-        self._ptr = 0             # order positions before this are already profiled (mask only grows)
+        self._ptr = 0
 
     def select(self, state: AcquisitionState):
         eng = _engine(state.slide, self._mi, self.lengthscale, self.noise, self.pca_dim)

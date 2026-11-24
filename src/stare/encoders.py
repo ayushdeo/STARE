@@ -1,3 +1,6 @@
+"""
+Frozen UNI2-h image encoder used to embed region patches.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -100,7 +103,6 @@ def embed_patches(patches: np.ndarray, batch_size: int | None = None) -> np.ndar
             batch = patches[start : start + bs]
             x = _transform_batch(batch)
             if device.type == "cuda":
-                # Use the public API for autocast to avoid FutureWarning
                 with torch.amp.autocast(device_type="cuda"):
                     features = model(x)
             else:

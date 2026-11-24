@@ -1,4 +1,8 @@
+"""
+Region grid, k-nearest-neighbour imputer, and metrics on hand-built inputs.
+"""
 import numpy as np
+import pytest
 
 from stare.imputer import KNNImputer
 from stare.metrics import evaluate
@@ -6,6 +10,7 @@ from stare.simulator import AcquisitionSimulator, Slide
 
 
 def test_build_region_grid_groups_tiles():
+    pytest.importorskip("h5py")
     coords = np.array([
         [0.1, 0.1],
         [0.4, 0.2],

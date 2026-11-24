@@ -1,5 +1,5 @@
 {
- "status": "post hoc (scripts/30_posthoc_stage4.py)",
+ "status": "post hoc (scripts/posthoc_stage4.py)",
  "invariance": {
   "slides": 3,
   "settings": 12,
@@ -380,16 +380,16 @@
  ],
  "feasible6_picks": {
   "0.020": {
-   "scr2st": 18
+   "diversity": 18
   },
   "0.050": {
-   "scr2st": 18
+   "diversity": 18
   },
   "0.100": {
-   "scr2st": 18
+   "diversity": 18
   },
   "0.200": {
-   "scr2st": 18
+   "diversity": 18
   }
  },
  "selection_aware": [

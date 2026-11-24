@@ -1,46 +1,37 @@
-# Data & large artifacts — never commit (HEST is >1TB; papers are copyrighted)
+# Data, caches, and model weights (HEST-1k and UNI2-h are gated; never commit them)
 data/
 cache/
-papers/
+runs/
+model/
 *.h5ad
+*.h5
 *.npy
 *.pt
+*.pth
 *.ckpt
 *.tiff
 *.svs
-*.zip
 
-# Results: keep committed JSON summaries, ignore raw arrays
-results/**
-!results/**/
-!results/**/*.json
+# LaTeX build output and the built supplementary archive
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/tmlr_supplementary.zip
 
 # Python
 __pycache__/
 *.pyc
+*.egg-info/
 .venv/
 venv/
-env/
-*.egg-info/
+.pytest_cache/
 .ipynb_checkpoints/
 
-# OS / editor
+# OS and editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Competitor (SOFisher) native-run artifacts — keep out of the repo (runbook: commit only recorded numbers)
-runs/
-model/
-*.tfevents*
-SOFisher/
-SCR2ST/
-paper/*.log
-paper/*.blg
-paper/*.aux
-paper/*.bbl
-paper/arxiv_submission.tar.gz
-paper/*.out
-paper/arxiv_upload/
-paper/tmlr_supplementary.zip

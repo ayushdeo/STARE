@@ -1,5 +1,5 @@
 {
-  "status": "stage-3 registered analysis (ITERATION_LOG iteration 11)",
+  "status": "registered stage-3 analysis (registered_plans/stage3.md)",
   "primary": [
     {
       "family": "primary",
@@ -709,7 +709,7 @@
     }
   ],
   "seed_variation": {
-    "residual_guided - permuted, 0.005": {
+    "residual - permuted, 0.005": {
       "per_seed_mean": {
         "2021": 0.0307,
         "1": 0.0238,
@@ -727,7 +727,7 @@
         "n": 22
       }
     },
-    "residual_guided - permuted, 0.010": {
+    "residual - permuted, 0.010": {
       "per_seed_mean": {
         "2021": 0.039,
         "1": 0.0396,
@@ -745,7 +745,7 @@
         "n": 22
       }
     },
-    "value_greedy - permuted, 0.020": {
+    "local_variance - permuted, 0.020": {
       "per_seed_mean": {
         "2021": 0.0052,
         "1": 0.003,
@@ -765,7 +765,7 @@
         "n": 22
       }
     },
-    "residual_guided - permuted, 0.020": {
+    "residual - permuted, 0.020": {
       "per_seed_mean": {
         "2021": 0.0305,
         "1": 0.0233,
@@ -783,7 +783,7 @@
         "n": 22
       }
     },
-    "value_greedy - permuted, 0.050": {
+    "local_variance - permuted, 0.050": {
       "per_seed_mean": {
         "2021": 0.0168,
         "1": 0.0111,
@@ -803,7 +803,7 @@
         "n": 22
       }
     },
-    "residual_guided - permuted, 0.050": {
+    "residual - permuted, 0.050": {
       "per_seed_mean": {
         "2021": 0.0093,
         "1": 0.0098,
@@ -821,7 +821,7 @@
         "n": 22
       }
     },
-    "value_greedy - permuted, 0.100": {
+    "local_variance - permuted, 0.100": {
       "per_seed_mean": {
         "2021": 0.0295,
         "1": 0.025,
@@ -841,7 +841,7 @@
         "n": 22
       }
     },
-    "residual_guided - permuted, 0.100": {
+    "residual - permuted, 0.100": {
       "per_seed_mean": {
         "2021": 0.001,
         "1": 0.0,
@@ -859,7 +859,7 @@
         "n": 22
       }
     },
-    "value_greedy - permuted, 0.200": {
+    "local_variance - permuted, 0.200": {
       "per_seed_mean": {
         "2021": 0.0633,
         "1": 0.0752,
@@ -879,7 +879,7 @@
         "n": 22
       }
     },
-    "residual_guided - permuted, 0.200": {
+    "residual - permuted, 0.200": {
       "per_seed_mean": {
         "2021": -0.0005,
         "1": -0.0014,

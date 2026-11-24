@@ -1,16 +1,6 @@
 """
-Feedback ablation (revision round 2, concern 4): run a policy unchanged, but let it see measured
-values that carry no information about the regions it measured.
-
-  mode="permute":  the policy sees the expression of a randomly chosen OTHER region for every region it
-                   profiles (rows permuted once per slide with a fixed seed). The values keep their realistic
-                   marginal distribution but are unrelated to where they were measured.
-  mode="constant": the policy sees the same expression vector (the slide mean) everywhere, so any term built
-                   on measured variation is constant and only the policy's exploration rule remains.
-
-The simulator, imputer, and scoring still use the true slide; only the policy's view is replaced. The
-difference between a policy and its permuted version is the contribution of informative feedback, with the
-selection rule held fixed.
+Feedback ablations: run a policy unchanged while it sees permuted values (another region's expression) or
+constant values (the slide mean). The imputer and the scores always use the true values.
 """
 from __future__ import annotations
 import numpy as np
@@ -27,7 +17,7 @@ class FeedbackAblation(Policy):
         if mode not in ("permute", "constant"):
             raise ValueError(mode)
         self.inner, self.mode, self.seed = inner, mode, seed
-        self._shadow = None      # (true slide, shadow slide)
+        self._shadow = None
 
     def _shadow_slide(self, slide):
         if self._shadow is not None and self._shadow[0] is slide:

@@ -1,22 +1,7 @@
 """
-Harmonized reimplementations of the published adaptive-sampling competitors, ported into our simulator
-so they can be compared head-to-head under matched imputer + matched objectives (reconstruction AND
-detection). These follow each method's STATED acquisition objective (quoted below); they are NOT the
-authors' trained models. For native reproduction of the authors' code and reported numbers, see
-docs/COMPETITOR_REPRODUCTION.md.
-
-SCR2-ST (Zhu et al., MIDL 2026; github hrlblab/SCR2ST). Its RL sampler reward combines, verbatim from
-the repo: "single-cell manifold coverage", "cell type diversity", and "spatial uniformity". This is a
-DIVERSITY + COVERAGE objective and is NON-ADAPTIVE (it does not condition on measured expression). We
-port it as farthest-point coverage in the JOINT (image-embedding (+) spatial) feature space -- image
-embeddings stand in for the single-cell manifold / cell-state axis, coordinates for spatial uniformity.
-
-SOFisher (Ng et al., Nat. Commun. 2026; github Heathcliff-Ng/SOFisher). A DQN that "harnesses the
-knowledge gained from the sequence of previously sampled FOVs to guide the selection of the next FOV" to
-"capture more regions of interest". This is an ROI-DETECTION objective and IS ADAPTIVE. We port it as a
-greedy ROI-seeking policy: from the measured FOVs, estimate where region-of-interest signal (local
-expression heterogeneity) is high and move toward it, with an exploration term (the DQN explore/exploit
-trade-off). This conditions on measured expression.
+Competitor objectives, reimplemented (not the authors' trained models): a diversity sampler (farthest-point
+selection in joint image and spatial features) approximating the coverage and diversity terms of the SCR2-ST
+reward, and an ROI-seeking sampler following the SOFisher reward.
 """
 from __future__ import annotations
 import numpy as np
@@ -33,7 +18,7 @@ def _joint_feats(slide):
     return np.concatenate([emb, co], axis=1)
 
 
-class SCR2STDiversityPolicy(Policy):
+class DiversityPolicy(Policy):
     """Harmonized SCR2-ST sampler: farthest-point coverage in joint image+space (manifold coverage +
     cell-type diversity + spatial uniformity). NON-ADAPTIVE."""
     closed_loop = False
@@ -50,21 +35,18 @@ class SCR2STDiversityPolicy(Policy):
             self._F = _joint_feats(state.slide)
         F = self._F
         if state.profiled.size == 0:
-            # seed at the medoid (most representative point)
             c = F.mean(0, keepdims=True)
             return int(unpro[np.argmin(((F[unpro] - c) ** 2).sum(1))])
-        # min squared distance to the profiled set, updated once per newly revealed region (same values
-        # as the full U x t x d recomputation, without the temporary)
         prof = [int(i) for i in state.profiled]
         if self._mind2 is None or prof[:len(self._done)] != self._done:
             self._mind2, self._done = np.full(F.shape[0], np.inf), []
         for j in prof[len(self._done):]:
             np.minimum(self._mind2, ((F - F[j]) ** 2).sum(1), out=self._mind2)
             self._done.append(j)
-        return int(unpro[np.argmax(self._mind2[unpro])])   # farthest-point: maximize diversity+spread
+        return int(unpro[np.argmax(self._mind2[unpro])])
 
 
-class SOFisherROIPolicy(Policy):
+class ROISeekingPolicy(Policy):
     """Harmonized SOFisher: ROI-seeking adaptive policy. Uses measured expression to estimate where
     region-of-interest signal (local heterogeneity) is high and moves toward it, with an exploration
     term. ADAPTIVE (conditions on measured values)."""
@@ -109,10 +91,9 @@ class SOFisherROIPolicy(Policy):
         prof = state.profiled
         acc = self._kernel_columns(state)
         y = state.measured_expression().astype(np.float64)
-        # ROI signal at each measured FOV = its expression deviation from the measured mean (heterogeneity)
-        roi_sig = np.abs(y - y.mean(0, keepdims=True)).mean(1)          # (t,)  uses measured values
-        exploit = acc["K"][unpro][:, :len(prof)] @ roi_sig             # move toward high-ROI measured FOVs
-        explore = np.sqrt(acc["mind2"][unpro])                         # DQN-style exploration
+        roi_sig = np.abs(y - y.mean(0, keepdims=True)).mean(1)
+        exploit = acc["K"][unpro][:, :len(prof)] @ roi_sig
+        explore = np.sqrt(acc["mind2"][unpro])
         def z(x):
             s = x.std(); return np.zeros_like(x) if s < 1e-12 else (x - x.mean()) / s
         score = z(exploit) + self.beta * z(explore)

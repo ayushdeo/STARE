@@ -1,9 +1,6 @@
 """
-HEST-1k (Visium HD / Visium) loading + acquisition-unit construction (WS-A).
-
-Turns a raw HEST sample (WSI + AnnData) into a `Slide`: define acquisition units per
-config.REGION_MODE (native spots by default; see config), embed each spot's UNI patch, compute
-top-50 HVG, log1p-normalize. Runs on the 4070 machine (needs the HEST download + UNI weights).
+Loads a HEST-1k sample as a Slide: native spots as regions, coordinates in microns, UNI2-h patch
+embeddings, log1p expression with genes detected in fewer than 10% of regions removed, top-50 variable genes.
 """
 from __future__ import annotations
 
@@ -59,7 +56,6 @@ def _sample_hf_path(sample_id: str, filename: str) -> str:
 
 
 def _normalize_spatial_coords(coords_px: np.ndarray, px_um: float | None = None) -> np.ndarray:
-    """Full-res pixel coords -> microns. px_um=None reproduces the legacy fixed 0.5 um/px assumption."""
     scale = (config.MICRONS_PER_PATCH / config.PATCH_PX) if px_um is None else float(px_um)
     return coords_px.astype(np.float32) * scale
 
@@ -85,11 +81,6 @@ def load_slide(sample_id: str, tissue: str,
                data_root: Path = config.DATA_ROOT,
                image_encoder: str = config.IMAGE_ENCODER,
                mode: str | None = None) -> Slide:
-    """Load one live HEST sample into the common Slide region interface.
-
-    mode (default config.REGION_MODE): "spot" = one region per native spot, true-um coords;
-    "grid" = pool spots on a true REGION_UM grid; "legacy" = the original fixed-0.5-um/px grid.
-    """
     mode = mode or config.REGION_MODE
     if mode not in ("spot", "grid", "legacy"):
         raise ValueError(f"unknown region mode {mode!r}")
@@ -131,10 +122,10 @@ def load_slide(sample_id: str, tissue: str,
         coords_um = coords_um[keep]
         patches = patches[keep]
 
-    if mode == "spot":                       # one region = one native (pseudo-)spot
+    if mode == "spot":
         region_id = np.arange(coords_um.shape[0])
         region_centroids = coords_um.astype(np.float64)
-    else:                                    # "grid" (true um) or "legacy" (0.5 um/px assumption)
+    else:
         region_id, region_centroids = build_region_grid(coords_um, region_um=config.REGION_UM)
     n_regions = region_centroids.shape[0]
     expr_region = expr if mode == "spot" else _pooled_expression_by_region(expr, region_id, n_regions=n_regions)
@@ -154,8 +145,6 @@ def load_slide(sample_id: str, tissue: str,
     else:
         hvg_idx = np.arange(expr_filtered.shape[1], dtype=int)
 
-    # HEST patch tiles are per-spot images: embed every patch once (batched), then average by region.
-    # (Same quantity as the legacy per-region loop -- mean of per-patch UNI embeddings -- just batched.)
     spot_emb = embed_patches(patches, batch_size=config.BATCH_SIZE_EMB).astype(np.float32)
     if mode == "spot":
         image_embeddings = spot_emb
@@ -166,7 +155,6 @@ def load_slide(sample_id: str, tissue: str,
     image_embeddings = image_embeddings / np.linalg.norm(image_embeddings, axis=1, keepdims=True).clip(min=1e-8)
 
     spots_per_region = np.bincount(region_id, minlength=n_regions)
-    # independent scale check: median nearest-neighbour spot spacing (Visium pitch is 100 um)
     sub = coords_um[np.random.default_rng(0).choice(len(coords_um), size=min(2000, len(coords_um)), replace=False)]
     dd = np.linalg.norm(sub[:, None, :] - sub[None, :, :], axis=2); np.fill_diagonal(dd, np.inf)
     nn_pitch_um = float(np.median(dd.min(1)))
@@ -198,7 +186,7 @@ def load_tissue(tissue: str) -> list[Slide]:
     ids = config.HEST_SAMPLE_IDS.get(tissue) or []
     if not ids:
         raise RuntimeError(
-            f"No sample IDs pinned for '{tissue}'. Run scripts/00_pick_samples.py on the 4070 "
+            f"No sample IDs pinned for '{tissue}'. Run scripts/select_slides.py --apply "
             f"to fill config.HEST_SAMPLE_IDS (CONFIRM_ON_MACHINE)."
         )
     return [load_slide(s, tissue) for s in ids]

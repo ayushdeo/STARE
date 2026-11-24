@@ -1,7 +1,6 @@
 """
-Evaluation metrics, scored over UNPROFILED regions only (WS-E).
-
-Kept dependency-light and unit-testable offline. See config.METRICS / PRIMARY_METRIC.
+Metrics on unprofiled regions (per-gene Pearson correlation over the top-50 genes) and for detection (local
+molecular heterogeneity and ROI recall).
 """
 from __future__ import annotations
 import numpy as np
@@ -40,7 +39,7 @@ def local_heterogeneity(expr: np.ndarray, coords: np.ndarray, hvg_idx: np.ndarra
     Y = np.asarray(expr, dtype=float)[:, hvg_idx]
     n = coords.shape[0]
     kk = min(k, n - 1)
-    _, idx = cKDTree(np.asarray(coords, dtype=float)).query(coords, k=kk + 1)   # tree: no R x R matrix
+    _, idx = cKDTree(np.asarray(coords, dtype=float)).query(coords, k=kk + 1)
     idx = idx.reshape(n, kk + 1)
     notself = idx != np.arange(n)[:, None]
     nn = idx[notself & (np.cumsum(notself, axis=1) <= kk)].reshape(n, kk)
@@ -70,7 +69,6 @@ def morans_i(values: np.ndarray, coords: np.ndarray, k: int = 6) -> float:
     if n < k + 1 or values.shape[0] != n:
         return float("nan")
 
-    # k-NN adjacency (exclude self), symmetrized to binary weights -- sparse (tree kNN), same W as dense
     from scipy import sparse
     from scipy.spatial import cKDTree
     _, idx = cKDTree(np.asarray(coords, dtype=float)).query(coords, k=k + 1)
@@ -82,9 +80,9 @@ def morans_i(values: np.ndarray, coords: np.ndarray, k: int = 6) -> float:
     if w_sum == 0:
         return float("nan")
 
-    xs = values - values.mean(axis=0, keepdims=True)      # (N, G)
-    denom = (xs ** 2).sum(axis=0)                          # (G,)
-    num = (xs * (W @ xs)).sum(axis=0)                      # (G,)  = sum_ij w_ij xs_ig xs_jg
+    xs = values - values.mean(axis=0, keepdims=True)
+    denom = (xs ** 2).sum(axis=0)
+    num = (xs * (W @ xs)).sum(axis=0)
     with np.errstate(invalid="ignore", divide="ignore"):
         gene_I = np.where(denom > 0, (n / w_sum) * (num / denom), np.nan)
     return float(np.nanmean(gene_I))

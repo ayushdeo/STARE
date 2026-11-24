@@ -1,23 +1,11 @@
 """
-Frozen imputer = the environment's reward + uncertainty model (WS-B).
+Imputers.
 
-Reconstructs UNPROFILED regions' expression from PROFILED regions (+ image). Shared,
-frozen, and identical across every policy so comparisons are fair (REPRODUCTION_PLAN §6).
-
-kNN regression in a chosen FEATURE SPACE (config.IMPUTER_SPACE):
-  * "image"  : cosine-ish distance in frozen UNI embedding space (v0; a coverage interpolator).
-  * "spatial": physical-coordinate distance (measurements have local consequence).
-  * "joint"  : blend of both -> sqrt(a)*L2norm(image) concatenated with sqrt(1-a)*unitbox(coords).
-An unprofiled region is imputed as the mean expression of its k nearest PROFILED regions in that
-space; neighbour disagreement = predictive variance = the info-gain signal the greedy policy uses.
-
-WHY joint (2026-09-07): image-only kNN made acquisition == image coverage, so a one-shot k-means
-won and the closed loop added nothing (results/sweep_prostate.json). A spatial component gives a
-measured region local consequence, which is the precondition for the closed loop to help at all.
-
-Iteration 3 adds GraphFlowImputer: an STFlow-INSPIRED strong imputer (nonlinear RFF image->expr
-backbone + iterative spatial message passing that clamps measured regions). It is the hardest test
-of the adaptivity hypothesis. See docs/KNOWLEDGE_BASE.md #5/#6/#9 and config.py "Iteration 3".
+GraphFlowImputer is the paper's imputer: ridge regression on random Fourier features of image principal
+components, followed by label propagation over a fixed image-and-space k-nearest-neighbour graph that holds
+profiled regions at their measured values. Its uncertainty, one minus the graph influence reaching a region from
+profiled nodes, depends only on which regions are profiled. KNNImputer and LearnedKrigingImputer are the
+comparison imputers of the appendix.
 """
 from __future__ import annotations
 import numpy as np
@@ -61,19 +49,18 @@ class KNNImputer(BaseImputer):
         self.k = k
         self.space = space
         self.alpha = alpha
-        self._feat_cache: dict[int, np.ndarray] = {}   # per-slide feature matrix (frozen)
+        self._feat_cache: dict[int, np.ndarray] = {}
 
-    # -- shared feature space (also used by the greedy policy) ---------------
     def features(self, slide: Slide) -> np.ndarray:
         """(R, d) per-region features in the configured space. Cached per slide (see _slide_cached)."""
         return _slide_cached(self._feat_cache, slide, lambda: self._build_features(slide))
 
     def _build_features(self, slide: Slide) -> np.ndarray:
         emb = slide.image_embeddings.astype(np.float64)
-        emb = emb / np.clip(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12, None)  # L2-normalize
+        emb = emb / np.clip(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12, None)
         co = slide.region_coords.astype(np.float64)
         extent = np.clip(co.max(0) - co.min(0), 1e-9, None)
-        co = (co - co.min(0)) / extent                                                # unit box
+        co = (co - co.min(0)) / extent
         if self.space == "image":
             feats = emb
         elif self.space == "spatial":
@@ -93,7 +80,6 @@ class KNNImputer(BaseImputer):
             return np.empty((0, 0), dtype=int)
         F = self.features(state.slide)
         q, p = F[unpro], F[prof]
-        # squared euclidean distances (n_unpro, n_prof)
         d = ((q[:, None, :] - p[None, :, :]) ** 2).sum(axis=2)
         k_eff = min(self.k, prof.size)
         return np.argsort(d, axis=1)[:, :k_eff]
@@ -146,7 +132,7 @@ class LearnedKrigingImputer(BaseImputer):
             d = min(self.pca_dim, X.shape[1], max(1, X.shape[0] - 1))
             _, _, Vt = np.linalg.svd(X, full_matrices=False)
             Z = X @ Vt[:d].T
-            return Z / np.clip(Z.std(0, keepdims=True), 1e-8, None)   # standardize
+            return Z / np.clip(Z.std(0, keepdims=True), 1e-8, None)
         return _slide_cached(self._pca_cache, slide, build)
 
     def _spatial_neighbors(self, slide: Slide, unpro, prof):
@@ -163,15 +149,14 @@ class LearnedKrigingImputer(BaseImputer):
             return np.zeros((unpro.size, G)), np.zeros(unpro.size)
         Z = self._image_pca(state.slide)
         Zp = Z[prof]
-        # ridge image->expr on profiled (closed form on pca_dim => cheap): W = (ZpᵀZp+aI)^-1 ZpᵀYp
         A = Zp.T @ Zp + self.ridge_alpha * np.eye(Zp.shape[1])
         W = np.linalg.solve(A, Zp.T @ Y[prof])
-        yhat_img = Z @ W                                   # image prediction for all regions
-        resid_prof = Y[prof] - yhat_img[prof]              # residuals where measured
+        yhat_img = Z @ W
+        resid_prof = Y[prof] - yhat_img[prof]
         nn = self._spatial_neighbors(state.slide, unpro, prof)
-        resid_unpro = resid_prof[nn].mean(axis=1)          # krige residuals spatially
+        resid_unpro = resid_prof[nn].mean(axis=1)
         pred = yhat_img[unpro] + resid_unpro
-        unc = resid_prof[nn].var(axis=1).mean(axis=1)      # data-dependent uncertainty
+        unc = resid_prof[nn].var(axis=1).mean(axis=1)
         return pred, unc
 
     def features(self, slide: Slide) -> np.ndarray:
@@ -190,25 +175,6 @@ class LearnedKrigingImputer(BaseImputer):
 
 
 class GraphFlowImputer(BaseImputer):
-    """STFlow-INSPIRED imputer (iteration 3): the strong, non-stationary imputer that gives the
-    closed loop its best possible chance. Keeps STFlow's inductive biases at a scale runnable inside
-    the acquisition loop, WITHOUT a multi-week flow-matching reproduction:
-
-      1. NONLINEAR backbone: PCA(image) -> random Fourier features (RFF) approx an RBF kernel; ridge
-         image->expression refit on the PROFILED regions each step (closed form => cheap, and the
-         predictor CHANGES with what we measure => non-stationary, like kriging but nonlinear).
-      2. SPATIAL MESSAGE PASSING: a fixed row-normalized kNN graph on joint image+space features.
-         Iterate  x <- (1-s) x + s (A x)  for FLOW_STEPS, CLAMPING profiled regions to their true
-         expression every step (Dirichlet boundary). This is multi-hop neighbour-conditioning +
-         iterative refinement — STFlow's core mechanism — so measured values propagate outward.
-      3. DATA-DEPENDENT UNCERTAINTY: run the SAME diffusion on a profiled-indicator and read the
-         "influence" reaching each region; uncertainty = 1 - influence. It shrinks near measured
-         regions as they accumulate => a genuine, adaptive info signal (unlike stationary kNN).
-
-    Honesty: this is "STFlow-class" (spatial graph, neighbour conditioning, iterative refinement,
-    nonlinear backbone), NOT a 1:1 STFlow port. It is deliberately the STRONGEST imputer we can run
-    in-loop, so a no-gain result here is the hardest possible test of the adaptivity hypothesis.
-    """
 
     def __init__(self, pca_dim: int = config.FLOW_PCA_DIM, rff_dim: int = config.FLOW_RFF_DIM,
                  ridge_alpha: float = config.FLOW_RIDGE_ALPHA, graph_k: int = config.FLOW_GRAPH_K,
@@ -221,11 +187,10 @@ class GraphFlowImputer(BaseImputer):
         self.steps = steps
         self.step_size = step_size
         self.seed = seed
-        self._phi_cache: dict[int, np.ndarray] = {}   # RFF features per slide (frozen)
-        self._adj_cache: dict = {}                      # row-normalized sparse kNN adjacency per slide
-        self._feat_cache: dict[int, np.ndarray] = {}   # joint features per slide (for greedy graph)
+        self._phi_cache: dict[int, np.ndarray] = {}
+        self._adj_cache: dict = {}
+        self._feat_cache: dict[int, np.ndarray] = {}
 
-    # -- shared joint features (also used by the greedy policy) --------------
     def features(self, slide: Slide) -> np.ndarray:
         def build():
             Z = self._image_pca(slide)
@@ -250,7 +215,6 @@ class GraphFlowImputer(BaseImputer):
     def _build_rff(self, slide: Slide) -> np.ndarray:
         Z = self._image_pca(slide)
         d = Z.shape[1]
-        # median-heuristic bandwidth -> gamma = 1/(2 * median_dist^2)
         rng = np.random.default_rng(self.seed)
         n = Z.shape[0]
         idx = rng.choice(n, size=min(500, n), replace=False)
@@ -276,12 +240,12 @@ class GraphFlowImputer(BaseImputer):
         R = F.shape[0]
         k = int(min(self.graph_k, R - 1))
         _, idx = NearestNeighbors(n_neighbors=min(k + 1, R)).fit(F).kneighbors(F)
-        notself = idx != np.arange(R)[:, None]               # drop self (first k non-self neighbours)
+        notself = idx != np.arange(R)[:, None]
         keep = notself & (np.cumsum(notself, axis=1) <= k)
         nn = idx[keep].reshape(R, k)
         A = sparse.csr_matrix((np.ones(R * k), (np.repeat(np.arange(R), k), nn.ravel())), shape=(R, R))
-        A = A.maximum(A.T).tocsr()                           # symmetrize
-        A = sparse.diags(1.0 / np.clip(np.asarray(A.sum(1)).ravel(), 1e-12, None)) @ A   # row-normalize
+        A = A.maximum(A.T).tocsr()
+        A = sparse.diags(1.0 / np.clip(np.asarray(A.sum(1)).ravel(), 1e-12, None)) @ A
         return A.tocsr()
 
     def _influence_uncertainty(self, state: AcquisitionState) -> np.ndarray:
@@ -307,20 +271,17 @@ class GraphFlowImputer(BaseImputer):
             return np.zeros((unpro.size, G)), np.zeros(unpro.size)
         phi = self._rff(state.slide)
         A = self._adjacency(state.slide)
-        # (1) nonlinear ridge image->expr on profiled (closed form): W = (P^T P + aI)^-1 P^T Y
         Pp = phi[prof]
         M = Pp.T @ Pp + self.ridge_alpha * np.eye(phi.shape[1])
         Wt = np.linalg.solve(M, Pp.T @ Y[prof])
-        prior = phi @ Wt                              # (R, G) image-based prior for all regions
-        # (2) iterative graph refinement, clamping measured regions to truth (Dirichlet boundary)
+        prior = phi @ Wt
         x = prior.copy()
         x[prof] = Y[prof]
         s = self.step_size
         for _ in range(self.steps):
             x = (1.0 - s) * x + s * (A @ x)
-            x[prof] = Y[prof]                         # re-clamp measured every step
+            x[prof] = Y[prof]
         pred = x[unpro]
-        # (3) data-dependent uncertainty = 1 - graph influence of clamped nodes
         return pred, self._influence_uncertainty(state)
 
     def impute(self, state: AcquisitionState) -> np.ndarray:
@@ -335,8 +296,8 @@ def build_imputer(name: str = config.IMPUTER) -> BaseImputer:
         return KNNImputer()
     if name == "kriging":
         return LearnedKrigingImputer()
-    if name in ("graphflow", "stflow"):     # STFlow-class strong imputer (iteration 3)
+    if name in ("graphflow", "stflow"):
         return GraphFlowImputer()
     if name == "spaim":
-        raise NotImplementedError(f"{name} wrapper is a further upgrade (WS-B scale step)")
+        raise NotImplementedError(f"{name} imputer is not part of this package")
     raise ValueError(f"unknown imputer '{name}'")

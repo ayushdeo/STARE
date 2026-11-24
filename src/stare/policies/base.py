@@ -1,13 +1,12 @@
-"""Policy interface. The CLOSED-LOOP distinction lives here: a policy MAY read
-state.measured_expression() (expression revealed so far). One-shot competitors do NOT."""
+"""
+Policy interface. closed_loop marks policies whose selection reads measured expression.
+"""
 from __future__ import annotations
 import numpy as np
 from ..simulator import AcquisitionState
 
 
 class Policy:
-    #: True if the policy conditions on already-measured expression (the closed loop).
-    #: This flag is what the WS-E decisive ablation toggles.
     closed_loop: bool = False
 
     def select(self, state: AcquisitionState) -> int | list[int]:
