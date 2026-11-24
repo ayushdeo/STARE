@@ -3,8 +3,7 @@
 **Evaluating feedback-driven region selection for spatial transcriptomics**
 
 This repository holds the code, results, and registered analysis plans for the paper of the same name (Ayush Deo,
-University of Southern California; under review at TMLR). It contains everything needed to check the paper's
-numbers. Every table and figure can be regenerated from the committed result files in a few minutes on a laptop,
+University of Southern California). It contains everything needed to check the paper's numbers. Every table and figure can be regenerated from the committed result files in a few minutes on a laptop,
 with no data download.
 
 <p align="center">
@@ -66,6 +65,10 @@ git clone https://github.com/ayushdeo/STARE.git
 cd STARE
 pip install -e .
 
+# rerun the synthetic positive controls of Figure 1 (optional, about 6 minutes)
+python scripts/control_synthetic_reconstruction.py
+python scripts/control_synthetic_detection.py
+
 # recompute the registered analyses from the run files (optional: their outputs are committed)
 python scripts/stage1_analysis.py
 python scripts/stage2_analysis.py
@@ -107,8 +110,6 @@ pip install -e .
 
 python scripts/select_slides.py                        # the 22-slide selection (Section 3.2)
 python scripts/unit_scale_audit.py                     # acquisition-unit audit (Appendix A)
-python scripts/control_synthetic_reconstruction.py     # positive controls (Figure 1)
-python scripts/control_synthetic_detection.py
 
 python scripts/stage1_reconstruction.py                # stage 1
 python scripts/stage1_detection.py
