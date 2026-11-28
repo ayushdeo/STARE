@@ -39,8 +39,7 @@ Selection for Spatial Transcriptomics".
 | `src/stare/` | Simulator, imputers, policies, metrics, and study-level statistics |
 | `scripts/` | Experiments, registered analyses, and the scripts that write every table and figure |
 | `results/` | Every result reported in the paper (`earlier_slide_set/`: the seven-slide pilot used in Appendices A and C) |
-| `registered_plans/` | Verbatim excerpts of the four registered analysis plans |
-| `REGISTRATION_LOG.md` | When each plan and its results were committed |
+| `registered_plans/` | Verbatim excerpts of the four registered analysis plans; its README gives when each plan and its results were committed and maps the plans' names to the paper's terms |
 | `sofisher_native_run/`, `sofisher_resume_patch/` | TensorBoard logs of the native SOFisher run and the resume patch used for it |
 | `figures/` | Figure files the table scripts read or write |
 
@@ -57,6 +56,23 @@ The analysis scripts ({analyses}) recompute the summaries from the run files. Re
 the gated HEST-1k dataset (Hugging Face `MahmoodLab/hest`) and UNI2-h weights (`MahmoodLab/UNI2-h`); install
 PyTorch for your CUDA version, then `pip install -r requirements.txt`. All settings and seeds are in
 `src/stare/config.py`.
+
+The registered plans use the names the code had when they were written; `registered_plans/README.md` maps them to
+the paper's terms used in this package.
+"""
+
+PLANS_README = """# Registered analysis plans
+
+Each stage's experiments, comparison families, and decision rules were committed before the experiments were run.
+The files here are verbatim excerpts of those plans as first committed. Dates are from the project's version
+history (ISO 8601); commit identifiers are withheld for anonymity.
+
+| Stage | Plan | Plan committed | Results governed | Results first committed after the plan |
+|---|---|---|---|---|
+{rows}
+
+Stage-1 result files existed earlier with results from a seven-slide pilot that the stage-1 plan superseded
+(kept in `results/earlier_slide_set/`); the dates above are the first commits after the plan.
 
 ## Names
 
@@ -87,34 +103,26 @@ def collect():
         for f in sorted(ROOT.glob(pat)):
             if f.is_file() and "__pycache__" not in f.parts:
                 files[TOP + f.relative_to(ROOT).as_posix()] = f.read_bytes()
-    for name in list(files):
-        if name.startswith(TOP + "registered_plans/"):
-            files[name] = files[name].replace(b"`registered_plans/README.md`", b"README.md")
 
     repo_readme = (ROOT / "README.md").read_text(encoding="utf-8")
     plans = (ROOT / "registered_plans" / "README.md").read_text(encoding="utf-8")
-    names = section(plans, "Names").split("\n\n", 1)[1].replace("Name in this repository", "Name in this package")
     readme = README.format(paper_to_code=section(repo_readme, "Paper to code"),
                            tables="\n".join(f"    python -u scripts/{s}" for s in TABLES),
-                           analyses=", ".join(f"`{s}`" for s in ANALYSES), names=names)
+                           analyses=", ".join(f"`{s}`" for s in ANALYSES))
     files[TOP + "README.md"] = readme.encode()
     files[TOP + "THIRD_PARTY_NOTICES.md"] = NOTICE.encode()
     lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
     files[TOP + "LICENSE"] = re.sub(r"Copyright \(c\) 2026 .*", "Copyright (c) 2026 Anonymous authors", lic).encode()
 
-    # registration log without commit identifiers
+    # the plans README without commit identifiers (anonymity); dates and the name table are kept
     rows = []
     for line in plans.splitlines():
         if line.startswith("| ") and "`results/" in line:
             c = [x.strip() for x in line.strip("|").split("|")]
-            rows.append(f"| Stage {c[0]} | {c[2].split(' (')[0]} | {c[3]} | {c[4].split(' (')[0]} |")
-    log = ["# Registration log", "",
-           "Commit dates from the project's version history (ISO 8601). Each plan was committed before the results it",
-           "governs. Stage-1 result files existed earlier with results from a seven-slide pilot that the stage-1 plan",
-           "superseded; the dates below are the first commits after the plan. Commit identifiers are withheld for",
-           "anonymity.", "", "| Stage | Plan committed | Results file (this package) | Results committed |",
-           "|---|---|---|---|"] + rows
-    files[TOP + "REGISTRATION_LOG.md"] = ("\n".join(log) + "\n").encode()
+            rows.append(f"| {c[0]} | {c[1]} | {c[2].split(' (')[0]} | {c[3]} | {c[4].split(' (')[0]} |")
+    names = section(plans, "Names").replace("Name in this repository", "Name in this package").replace(
+        "The repository now uses", "This package uses")
+    files[TOP + "registered_plans/README.md"] = (PLANS_README.format(rows="\n".join(rows), names=names)).encode()
     return files
 
 

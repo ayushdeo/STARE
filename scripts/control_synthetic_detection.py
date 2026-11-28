@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+from stare.plotting import paper_style
+paper_style()
 import matplotlib.pyplot as plt
 
 from stare import config, stats
@@ -142,7 +144,7 @@ def main():
     ax.axhline(np.mean(roi_fracs) and BUDGET, ls=":", lw=1, color="0.5")
     ax.set_xlabel(r"ROI signal strength $\alpha$")
     ax.set_ylabel("ROI recall @ budget")
-    ax.set_title(f"Detection control: adaptivity captures ROIs ({N_SLIDES} slides)", fontsize=10)
+    ax.set_title(f"Synthetic detection control ({N_SLIDES} slides, mean and 95% CI)", fontsize=10)
     ax.legend(fontsize=8, loc="best", ncol=2)
     ax.grid(True, ls=":", lw=0.5, alpha=0.5)
     fig.tight_layout()

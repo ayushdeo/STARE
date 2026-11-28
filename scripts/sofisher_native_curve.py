@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+from stare.plotting import paper_style
+paper_style()
 import matplotlib.pyplot as plt
 from tbparse import SummaryReader
 
@@ -57,7 +59,6 @@ def main():
     ax.set_ylim(lo - pad, hi + pad)
     ax.set_xlabel("training steps (millions)")
     ax.set_ylabel("ROI-capture eval reward")
-    ax.set_title("SOFisher native run: learns to capture ROIs (detection)", fontsize=10)
     ax.legend(fontsize=8, loc="lower right")
     ax.grid(True, ls=":", lw=0.5, alpha=0.5)
     fig.tight_layout()

@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+from stare.plotting import paper_style
+paper_style()
 import matplotlib.pyplot as plt
 
 from stare import config, stats
@@ -149,14 +151,14 @@ def main():
                 np.array([rows[f"{e}"][key]["ci95"][1] for e in ROUGH_ELLS]))
     fig, ax = plt.subplots(figsize=(6.4, 4.0))
     ax.axhline(0, ls="--", lw=1, color="0.4")
-    for key, color, lab in [("oracle_vs_bestcover", "#000000", "oracle (upper bound) − best coverage"),
-                            ("error_reduction_vs_bestcover", "#55A868", "error-reduction − best coverage")]:
+    for key, color, lab in [("oracle_vs_bestcover", "#000000", "oracle $-$ best coverage"),
+                            ("error_reduction_vs_bestcover", "#55A868", "error-reduction $-$ best coverage")]:
         m, lo, hi = series(key)
         ax.plot(xs, m, "-o", color=color, label=lab)
         ax.fill_between(xs, lo, hi, color=color, alpha=0.15)
     ax.set_xlabel(r"reconstructability $\ell$ (correlation length of hidden structure, region units)")
     ax.set_ylabel(r"$\Delta$ PCC-top50")
-    ax.set_title(f"When does adaptivity help reconstruction? ({N_SLIDES} slides, mean $\\pm$ 95% CI)", fontsize=10)
+    ax.set_title(f"Synthetic reconstruction control ({N_SLIDES} slides, mean and 95% CI)", fontsize=10)
     ax.legend(fontsize=8, loc="best")
     ax.grid(True, ls=":", lw=0.5, alpha=0.5)
     fig.tight_layout()

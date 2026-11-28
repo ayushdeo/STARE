@@ -12,6 +12,8 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{url}
+\usepackage{doi}   % clickable DOIs in the reference list
+\urlstyle{same}    % URLs in the text font
 \definecolor{linkblue}{rgb}{0.0,0.0,0.6}
 \hypersetup{colorlinks=true,allcolors=linkblue}
 
@@ -106,13 +108,6 @@ whole-section reconstruction over a feasible fixed design? \textbf{RQ2}: does it
 heterogeneous regions? \textbf{RQ3}: does feedback add to a strong fixed design when it allocates only the remainder
 of the budget? \textbf{RQ4}, an exploratory stress test: does a detection advantage persist when measurements
 arrive in batches?
-
-The answers differ by objective. For reconstruction, no feedback policy we tested beat a well-chosen fixed design.
-The policy that targets the imputer's error was significantly worse at small budgets, but a version of its rule that
-ignores measured values was worse by about as much, so the selection rule rather than the feedback explains the gap,
-and feedback spent after a strong fixed design did not improve on it. For detection, the registered policy did not
-beat a design chosen for detection; tuned on other studies, it beat the registered fixed designs modestly, but not
-detectably the diversity sampler, the strongest fixed design we evaluated.
 
 Our contributions are (i) an evaluation protocol and reproducible simulator for region selection, with feasible,
 objective-matched baselines, feedback ablations, and study-level inference; (ii) registered negative and null
@@ -310,8 +305,9 @@ repeats the choice in every replicate~\citep{varma2006bias} and MI-greedy as a f
 
 Analyses were registered in the project's version-controlled repository in four
 stages~\citep{nosek2018preregistration}, each before its experiments and after the previous stage's results were
-known.\footnote{Verbatim excerpts of the four plans and their commit dates are in the supplementary material
-(\texttt{registered\_plans/}); the plans label RQ4 as Q3.} Each stage was designed to close a gap that the previous
+known.\footnote{Verbatim excerpts of the four plans are in the supplementary material
+(\texttt{registered\_plans/}). Its README lists when each plan and the results it governs were committed, and maps
+the names the plans use to the paper's terms; the plans call RQ4 Q3.} Each stage was designed to close a gap that the previous
 one left open. Stage 1 compared error-reduction (for reconstruction) and local-variance (for detection) with hindsight
 benchmarks, including batched acquisition and contiguous blocks of 7 regions that approximate field-of-view
 acquisition (Appendix~\ref{app:stage1}). Two gaps remained: a hindsight benchmark cannot be deployed, and because the
@@ -626,8 +622,10 @@ settings chosen on other studies the policy beat the registered fixed designs by
 controls, tuning on held-out data, and study-level inference separate the value of feedback from the value of a
 good selection rule; new adaptive acquisition methods should be judged against them.
 
-\paragraph{Reproducibility.} The supplementary material contains the code, results, registered plans with their
-commit dates, and scripts that regenerate every table and figure; a public repository will be linked on acceptance.
+\paragraph{Reproducibility.} The supplementary material contains the code, every result file, the registered plans
+with their commit dates, and the scripts that regenerate every table and figure from those results without the data;
+its README maps each part of the paper to the script and result file behind it. A public repository with the same
+layout will be linked on acceptance.
 
 \bibliographystyle{tmlr}
 \bibliography{references}
@@ -664,7 +662,7 @@ exact $p$-value is 0.016, so no earlier margin could have survived correction fo
 \section{Configuration and implementation checks}
 \label{app:repro}
 
-All values are fixed in the released \texttt{config.py}. The imputer's hyperparameters were set during development
+All values are fixed in \texttt{src/stare/config.py}. The imputer's hyperparameters were set during development
 on one prostate slide (TENX174, one of the 22) before any registered analysis and were not changed afterwards; the
 policies' hyperparameters were fixed before the stage in which each policy first appears.
 
@@ -944,9 +942,11 @@ The platform split is exploratory and the per-tissue means are descriptive; both
 \section{Native SOFisher run}
 \label{app:sofisher}
 
-We ran SOFisher from the authors' repository on its bundled mouse cortex data for 5 million steps (seed 222) with the
-repository's cortex script. The only change was checkpoint and resume support, so the run could continue after
-interruptions. Figure~\ref{fig:sofisher} shows the evaluation reward, which counts captured target regions. Its median
+We ran SOFisher from the authors' repository\footnote{\url{https://github.com/Heathcliff-Ng/SOFisher}} on its
+bundled mouse cortex data for 5 million steps (seed 222) with the repository's cortex script. The only change was
+checkpoint and resume support, so the run could continue after interruptions
+(\texttt{sofisher\_resume\_patch/} in the supplementary material, which also holds the training logs in
+\texttt{sofisher\_native\_run/}). Figure~\ref{fig:sofisher} shows the evaluation reward, which counts captured target regions. Its median
 was $-238$ over the first 5\% of training and $+147$ over the last 10\% (best 514). Rare evaluation episodes have
 rewards near $-1.7\times10^5$, so the figure shows rolling medians.
 

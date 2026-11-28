@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+from stare.plotting import paper_style
+paper_style()
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 from stare import config, stats
