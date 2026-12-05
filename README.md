@@ -51,8 +51,8 @@ strongest fixed design for either objective. Adaptive acquisition methods should
 the strongest objective-matched fixed designs, against themselves without informative feedback, and with settings
 chosen on held-out data.
 
-<p align="center"><img src="figures/fig_stage2.png" width="100%" alt="Figure 2 of the paper: margins of the feedback policies over the feasible fixed design for reconstruction and ROI detection, and the spiked positive control."></p>
-<p align="center"><sub>Figure 2 of the paper. (a) Reconstruction: both the residual feedback policy and its fixed counterpart
+<p align="center"><img src="figures/fig_stage2.png" width="100%" alt="Figure 3 of the paper: margins of the feedback policies over the feasible fixed design for reconstruction and ROI detection, and the spiked positive control."></p>
+<p align="center"><sub>Figure 3 of the paper. (a) Reconstruction: both the residual feedback policy and its fixed counterpart
 fall below the feasible fixed design at small budgets. (b) Detection: margins of the local-variance policy over
 permuted feedback, the feasible design, and the diversity sampler. (c) Spiked positive control.</sub></p>
 
@@ -65,7 +65,7 @@ git clone https://github.com/ayushdeo/STARE.git
 cd STARE
 pip install -e .
 
-# rerun the synthetic positive controls of Figure 1 (optional, about 6 minutes)
+# rerun the synthetic positive controls of Figure 2 (optional, about 6 minutes)
 python scripts/control_synthetic_reconstruction.py
 python scripts/control_synthetic_detection.py
 
@@ -84,6 +84,7 @@ python scripts/tables_stage4.py
 python scripts/posthoc_robustness.py
 python scripts/posthoc_stage4.py
 python scripts/claims_ledger.py
+python scripts/figure_overview.py
 ```
 
 The regenerated tables are byte-identical to the committed ones, so `git status` shows no changes to
@@ -136,17 +137,18 @@ nothing else. Its training logs are in `sofisher_native_run/`, and `python scrip
 | Paper | Script | Result file |
 |---|---|---|
 | Slide set (Section 3.2, Appendix A) | `select_slides.py`, `unit_scale_audit.py` | `slide_selection.json`, `unit_scale_audit.json` |
-| Synthetic positive controls (Figure 1) | `control_synthetic_reconstruction.py`, `control_synthetic_detection.py` | `control_synthetic_*.json` |
+| Acquisition loop example (Figure 1b) | `figure_overview.py` | none (synthetic slide) |
+| Synthetic positive controls (Figure 2) | `control_synthetic_reconstruction.py`, `control_synthetic_detection.py` | `control_synthetic_*.json` |
 | Stage 1 (Appendix D; RQ4 batches) | `stage1_*.py`; analysis `stage1_analysis.py` | `stage1_*.json` |
-| Stage 2: RQ1 and RQ2 (Tables 1–2, Figure 2, Appendix G) | `stage2_experiments.py`, `stage2_analysis.py` | `stage2_runs.json`, `stage2_summary.json` |
+| Stage 2: RQ1 and RQ2 (Tables 1–2, Figure 3, Appendix G) | `stage2_experiments.py`, `stage2_analysis.py` | `stage2_runs.json`, `stage2_summary.json` |
 | Comparator inference (Appendix F) | `stage2_comparator_inference.py` | `stage2_comparator_inference.json` |
-| Stage 3: RQ3 and RQ4 (Table 3, Figure 3, Appendix I) | `stage3_experiments.py`, `stage3_analysis.py` | `stage3_runs.json`, `stage3_summary.json` |
+| Stage 3: RQ3 and RQ4 (Table 3, Figure 4, Appendix I) | `stage3_experiments.py`, `stage3_analysis.py` | `stage3_runs.json`, `stage3_summary.json` |
 | Stage 4 (Table 4, Appendix J) | `stage4_experiments.py`, `stage4_analysis.py` | `stage4_runs.json`, `stage4_summary.json` |
 | Post hoc checks of the tuned policy (Appendix J) | `posthoc_stage4.py`; GPU part `posthoc_tuned_constant.py` | `stage4_posthoc.json`, `stage4_posthoc_runs.json` |
 | Native SOFisher run (Appendix M) | `sofisher_native_curve.py` | `sofisher_native.json` |
 | Post hoc robustness checks (Appendix N) | `posthoc_robustness.py` | `posthoc_robustness.json` |
 | Registered primary margins (Appendix O) | `claims_ledger.py` | `claims_ledger.json` |
-| All tables and figures | `tables_stage1.py` to `tables_stage4.py` | `paper/generated/`, `paper/*.pdf` |
+| All tables and figures | `tables_stage1.py` to `tables_stage4.py`, `figure_overview.py` | `paper/generated/`, `paper/*.pdf` |
 
 Scripts are in `scripts/` and result files in `results/`. `results/earlier_slide_set/` holds the seven-slide pilot
 used in Appendices A and C.

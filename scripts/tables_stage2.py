@@ -1,5 +1,5 @@
 """
-Writes the stage-2 tables and Figure 2 from the result files.  Run: python -u scripts/tables_stage2.py
+Writes the stage-2 tables and Figure 3 from the result files.  Run: python -u scripts/tables_stage2.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

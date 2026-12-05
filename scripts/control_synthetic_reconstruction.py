@@ -1,5 +1,5 @@
 """
-Synthetic positive control for reconstruction (Figure 1a): correlation length of hidden structure versus the
+Synthetic positive control for reconstruction (Figure 2a): correlation length of hidden structure versus the
 margin over coverage; writes results/control_synthetic_reconstruction.json.
 """
 import os, sys, json

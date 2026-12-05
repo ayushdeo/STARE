@@ -15,6 +15,9 @@
 \usepackage{doi}   % clickable DOIs in the reference list
 \urlstyle{same}    % URLs in the text font
 \definecolor{linkblue}{rgb}{0.0,0.0,0.6}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{fbcolor}{HTML}{3B6BA5}
 \hypersetup{colorlinks=true,allcolors=linkblue}
 
 \graphicspath{{./}}
@@ -158,19 +161,51 @@ its comparison (strategies against each other, not each strategy against itself 
 \section{Methods}
 \label{sec:methods}
 
-Each part of the protocol serves a safeguard above: the simulator makes every selection scorable; one imputer
-serves every policy, so policies differ only in the regions they choose; feedback ablations and a feasible
-comparator isolate feedback; and study-level statistics and positive controls make null results interpretable.
-
 \subsection{Acquisition simulator}
 \label{sec:sim}
-A slide is a set of regions, each with an image embedding, spatial coordinates, and measured expression. A
-policy reveals regions one at a time until a budget, a fixed fraction of the slide's regions, is spent; each
-revealed region exposes its measured expression to the policy. The simulator is retrospective, as in pool-based
-active-learning evaluation~\citep{settles2009active}: every region has been measured, so any selection can be
-scored against ground truth. For RQ4, regions are revealed in rounds, and within a round the policy can use only
-measurements available at its start. Budgets range from 0.5\% of regions (9 to 45 regions depending on slide
-size, comparable to ROI-based profiling) to 20\%.
+Every experiment runs the loop in Figure~\ref{fig:overview}a. A slide is a set of regions, each with an image
+embedding, spatial coordinates, and measured expression. A policy reveals regions one at a time until a budget, a
+fixed fraction of the slide's regions, is spent; a single imputer then predicts the unmeasured regions, and the
+result is scored. Every policy knows which regions it has revealed, but only a feedback policy also reads their
+measured values, so the question is what those values add. Figure~\ref{fig:overview}b shows the two comparisons
+that answer it: against a fixed design, and against the same policy given uninformative values. The simulator is
+retrospective, as in pool-based active-learning evaluation~\citep{settles2009active}: every region has been
+measured, so any selection can be scored against ground truth. For RQ4, regions are revealed in rounds, and within a
+round the policy can use only measurements available at its start. Budgets range from 0.5\% of regions (9 to 45
+regions depending on slide size, comparable to ROI-based profiling) to 20\%.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=0.6cm,
+  box/.style={draw, rounded corners=2pt, align=center, text width=2.45cm, minimum height=0.95cm, inner sep=2.5pt,
+              execute at begin node={\hyphenpenalty=10000\relax}},
+  arr/.style={-{Stealth[length=4.5pt]}, semithick}]
+\node[box] (slide) {\textbf{Slide}\\H\&E regions and their positions};
+\node[box, right=of slide] (policy) {\textbf{Policy}\\chooses the next region};
+\node[box, right=of policy] (measure) {\textbf{Measurement}\\reveals its expression};
+\node[box, right=1.3cm of measure] (imp) {\textbf{Imputer}\\predicts the rest};
+\node[box, right=of imp] (score) {\textbf{Score}\\PCC or ROI recall};
+\draw[arr] (slide) -- (policy);
+\draw[arr] (policy) -- (measure);
+\draw[arr] (measure) -- node[above]{budget} node[below]{spent} (imp);
+\draw[arr] (imp) -- (score);
+\draw[arr] (measure.north) -- ++(0,0.3) -| node[pos=0.25, above]{which regions are measured (every policy)} (policy.north);
+\draw[arr, fbcolor] (measure.south) -- ++(0,-0.3) -| node[pos=0.25, below, align=center]{their measured values (feedback policies only);\\permuted or constant in the feedback ablation} (policy.south);
+\node[anchor=south west, font=\small\bfseries, inner sep=0pt] at ([yshift=6pt]slide.north west) {(a)};
+\end{tikzpicture}
+
+\begin{minipage}[t]{0.04\linewidth}\textbf{\small (b)}\end{minipage}%
+\begin{minipage}[t]{0.94\linewidth}\vspace{0pt}\centering
+\includegraphics{fig_overview_maps.pdf}
+\end{minipage}
+\caption{The acquisition loop and the comparisons that isolate feedback. (a)~A policy chooses regions until the
+budget is spent; one imputer then predicts the rest from the true values, and the result is scored. Only a feedback
+policy reads the measured values (blue); the ablation replaces them and leaves the policy's rule unchanged. (b)~A
+10\% budget on a synthetic positive-control slide ($a_{\mathrm{ROI}}=8$) whose ROIs (shaded) appear in measured expression; colour gives
+acquisition order. The feedback policy explores, then concentrates inside an ROI; with permuted values it keeps
+spreading. Of the control's 8 slides, this one's feedback-minus-permuted margin is closest to the mean ($+0.13$).}
+\label{fig:overview}
+\end{figure}
 
 \subsection{Slides and preprocessing}
 We used 22 human HEST-1k slides~\citep{jaume2024hest} from prostate (6), kidney (4), lung (6), and colon (6), of
@@ -194,10 +229,9 @@ removed~\citep{jaume2024hest}.
 correlation over those regions averaged over the 50 most variable genes (PCC), the HEST benchmark
 target~\citep{jaume2024hest}. \emph{Detection} (RQ2--RQ4): regions of interest (ROIs) are the 20\% of regions with
 the highest local molecular heterogeneity, which we define as the variance of top-50-gene expression across each
-region's 8 nearest spatial neighbours. The definition is ours; it is motivated by the goal of capturing molecular
-heterogeneity that drives S2-omics~\citep{yuan2025s2omics}, which itself selects regions from histology. The ROI
-fraction equals
-the largest budget, so a perfect policy could capture every ROI. We score recall, the fraction of ROIs profiled;
+region's 8 nearest spatial neighbours. The definition is ours, motivated by the goal of S2-omics, which selects
+regions from histology to capture molecular heterogeneity~\citep{yuan2025s2omics}. The ROI fraction equals the
+largest budget, so a perfect policy could capture every ROI. We score recall, the fraction of ROIs profiled;
 an oracle that profiles regions in order of true heterogeneity bounds it from above.
 Gene sets and ROIs are computed from ground truth and used only for scoring.
 
@@ -257,9 +291,8 @@ policy: the residual policy for reconstruction and local-variance for detection.
 every slide at each budget and objective: $k$-means at 0.5--1\% and MI-greedy at 2--20\% for reconstruction, and
 variance-greedy at 2--10\% and the one-shot ranker at 20\% for detection, chosen from stage-2 results as described
 under Comparators. This mirrors the space-filling start of adaptive global optimisation~\citep{jones1998efficient}.
-Because the base designs select in a predetermined order, the first phase is exactly the prefix of the design's own
-selection (verified for all four designs at both fractions), so a hybrid and its base design differ only in how the
-last $1-f$ of the budget is spent.
+Because the base designs select in a fixed order, the first phase is exactly the prefix of the design's own selection
+(verified for all four), so a hybrid differs from its base design only in the last $1-f$ of the budget.
 
 \subsection{Feedback ablations}
 \label{sec:ablations}
@@ -307,18 +340,15 @@ Analyses were registered in the project's version-controlled repository in four
 stages~\citep{nosek2018preregistration}, each before its experiments and after the previous stage's results were
 known.\footnote{Verbatim excerpts of the four plans are in the supplementary material
 (\texttt{registered\_plans/}). Its README lists when each plan and the results it governs were committed, and maps
-the names the plans use to the paper's terms; the plans call RQ4 Q3.} Each stage was designed to close a gap that the previous
-one left open. Stage 1 compared error-reduction (for reconstruction) and local-variance (for detection) with hindsight
-benchmarks, including batched acquisition and contiguous blocks of 7 regions that approximate field-of-view
-acquisition (Appendix~\ref{app:stage1}). Two gaps remained: a hindsight benchmark cannot be deployed, and because the
-imputer's uncertainty ignores measured values, error-reduction is a fixed design, so stage 1 had not tested feedback
-for reconstruction. Stage 2 therefore introduced the feasible design, the residual policy, and the feedback
-ablations. Its finding that feedback helped the residual policy relative to permuted values yet left it below the
-feasible design raised the question whether feedback helps when it only adds to a strong design, which stage 3
-tested with the hybrids, together with further permutation seeds and batched runs with feedback controls. Stage 4
-then tested whether the conclusions survived five remaining weaknesses: policies scored on different regions,
-permuted feedback that can mislead, single spots as the acquisition unit, untuned policy settings, and no estimate
-of the attainable gain (Section~\ref{sec:s4methods}). In every stage a benefit was to be claimed only for a positive
+the names the plans use to the paper's terms; the plans call RQ4 Q3.} Each stage closed a gap the previous one left
+open. Stage 1 compared error-reduction (for reconstruction) and local-variance (for detection) with hindsight
+benchmarks, including batched acquisition and contiguous blocks of 7 regions (Appendix~\ref{app:stage1}); but a
+hindsight benchmark cannot be deployed, and error-reduction, whose uncertainty ignores measured values, is a fixed
+design. Stage 2 therefore introduced the feasible design, the residual policy, and the feedback ablations. Feedback
+helped the residual policy relative to permuted values yet left it below the feasible design, so stage 3 tested
+feedback added to a strong design (the hybrids), with further permutation seeds and batched runs. Stage 4 tested five
+remaining weaknesses: policies scored on different regions, permuted feedback that can mislead, single spots as the
+unit, untuned settings, and no estimate of the attainable gain (Section~\ref{sec:s4methods}). In every stage a benefit was to be claimed only for a positive
 primary margin with $p_H<0.05$; Appendix~\ref{app:ledger} gives the families and every primary margin. Results are
 labelled confirmatory (registered primary), secondary (registered, Holm within the secondary family), descriptive,
 or post hoc.
@@ -352,9 +382,8 @@ evaluation score, so it is an optimistic bound, not a policy.
 \section{Results}
 
 \subsection{Positive controls}
-A null result is informative only if the simulator can register an effect when one exists, so we report the
-controls first. In synthetic slides in which ROIs appear in measured expression with amplitude $a_{\mathrm{ROI}}$,
-the local-variance policy's recall margin over the benchmark rose from $-0.045$ at $a_{\mathrm{ROI}}=0$ to $+0.052$
+In synthetic slides in which ROIs appear in measured expression with amplitude $a_{\mathrm{ROI}}$
+(Figure~\ref{fig:overview}b shows one), the local-variance policy's recall margin over the benchmark rose from $-0.045$ at $a_{\mathrm{ROI}}=0$ to $+0.052$
 (95\% CI $+0.033$ to $+0.071$) at $a_{\mathrm{ROI}}=4$ and $+0.101$ at $a_{\mathrm{ROI}}=8$,
 positive on all 8 slides at both (Figure~\ref{fig:controls}b). For reconstruction the synthetic setting
 gave no such contrast: even an oracle that orders regions by true local difficulty, which no policy could deploy,
@@ -372,7 +401,7 @@ so the RQ1 results below describe the tested policies rather than feedback in ge
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{fig_controls.pdf}
+\includegraphics[width=0.75\textwidth]{fig_controls.pdf}
 \caption{Synthetic controls (8 slides per point, 10\% budget, mean and 95\% bootstrap CI over slides).
 (a) Reconstruction margin over the hindsight benchmark of grid and $k$-means versus the correlation length of the
 hidden structure, for the oracle ordering by true local difficulty and for error-reduction. (b) Detection-recall
@@ -436,9 +465,9 @@ feedback. Without informative values the selection rule is a poor detector, and 
 recovers that loss; the margin over constant feedback at 20\% was the only significant detection effect of feedback
 in stage 2 ($+0.074$, $p_H=0.038$, secondary).
 
-The comparator matters as much as the policy. Against MI-greedy on every slide, the policy gained $0.043$ and
-$0.078$ recall at 10 and 20\% ($p_H=0.043$; post hoc), but MI-greedy is a reconstruction design whose detection
-recall never exceeded that of random selection, so this shows only that feedback beats chance-level placement. The
+The comparator matters as much as the policy. Against MI-greedy, a reconstruction design whose detection recall
+never exceeded that of random selection, the policy gained $0.043$ and $0.078$ recall at 10 and 20\% ($p_H=0.043$;
+post hoc), which shows only that feedback beats chance-level placement. The
 ROI-seeking port did not improve on the coverage designs in stage 1 and is not a test of the trained SOFisher
 (Appendices~\ref{app:stage1} and~\ref{app:sofisher}).
 
@@ -507,12 +536,12 @@ constant version selects in index order (Section~\ref{sec:ablations}), and its m
 on the common set to $0.011$--$0.017$ PCC at 0.5--2\%, none significant (descriptive). The evidence that the values
 helped reconstruction is therefore weaker than stage 2 suggested.
 
-\emph{Tuning.} Stage 2 used the local-variance policy with untuned settings, which could understate it. With its
-settings chosen for each held-out study on the other studies, the policy beat the feasible detection design by
+\emph{Tuning.} Untuned settings could understate the local-variance policy. With its settings chosen for each
+held-out study on the other studies, the policy beat the feasible detection design by
 $0.016$, $0.023$, and $0.049$ recall at 2, 5, and 10\% ($p_H=0.001$, $0.013$, $0.013$) and by $0.064$ at 20\%
 ($p_H=0.072$; Table~\ref{tab:s4}); every study received the grid's narrowest kernel (descriptive). By the registered
-rule, tuning therefore changed the detection conclusion. Post hoc checks support the gain but limit it (Appendix
-Table~\ref{tab:s4posthoc}). It held under a bootstrap that repeats both choices in every replicate (2--10\%) and
+rule, tuning therefore changed the detection conclusion. Post hoc checks (Appendix Table~\ref{tab:s4posthoc})
+support the gain but limit it: it held under a bootstrap that repeats both choices in every replicate (2--10\%) and
 against the policy's constant-feedback version at the tuned settings ($+0.013$ to $+0.118$, $p_H<0.001$), but with
 Holm over all 25 stage-4 primary margins only the 2\% margin stays below 0.05, and the diversity sampler, which would
 have been the feasible design for every study had it been a candidate, came within $0.009$ to $0.050$ recall
@@ -547,28 +576,23 @@ tuning margins).}
 \section{Discussion}
 
 \paragraph{Reconstruction.} The residual policy targets the imputer's own error and received exact measurements,
-so it had a fair chance to exploit feedback. It lost to a fixed design chosen without the target slide, a
-value-independent version of its rule lost by similar amounts, and its gain over permuted feedback, up to 0.039 PCC
-in stage 2, shrank to at most 0.017, not significant, on the common set. When feedback spent only the remainder of
-the budget after a strong fixed design, it did not improve on that design. This pattern fits sensor-placement theory,
-under which placement matters more than observed values when uncertainty depends on locations
-alone~\citep{krause2008near}; our imputer's uncertainty has this property, while its predictions do not. For
-reconstruction, the selection rule mattered more than the feedback. Because no positive control showed that a
-reconstruction gain could be detected and the residual policy was not tuned, the evaluation cannot rule out a better
-feedback policy.
+yet it lost to a fixed design chosen without the target slide, a value-independent version of its rule lost by
+similar amounts, its gain over permuted feedback shrank to a non-significant 0.017 PCC at most on the common set, and
+feedback spent after a strong fixed design added nothing. This fits sensor-placement theory, under which placement
+matters more than observed values when uncertainty depends on locations alone~\citep{krause2008near}; our imputer's
+uncertainty has this property, while its predictions do not. For reconstruction, the selection rule mattered more
+than the feedback, though a better feedback policy is not ruled out (see Limitations).
 
 \paragraph{Detection.} Detection is where feedback has the clearest route to helping, because each measurement shows
 where heterogeneity lies~\citep{garnett2012bayesian}, and the synthetic control confirmed that the simulator can
-register such a gain. On real slides, feedback beat weak baselines: MI-greedy, which performed at chance level for
-detection, and the policy's own constant-feedback version, a coverage rule. With a narrower kernel chosen on other
-studies, the policy also beat the registered detection designs by 0.016 to 0.049 recall at 2--10\%, and its
-constant-feedback version by more, so the measured values contributed. Yet the diversity sampler, which uses no
+register such a gain. On real slides, the tuned policy beat the registered detection designs and, by more, its own
+constant-feedback version, so the measured values contributed. Yet the diversity sampler, which uses no
 feedback, came close enough that no policy detectably beat it, suggesting that heterogeneous regions on these slides
-are spread widely enough for broad coverage to find many of them. With every design close to random selection and
-the oracle far above, the gain from feedback was real but modest relative to what all designs missed.
+are spread widely enough for broad coverage to find many of them. With every design near random selection and the
+oracle far above, the gain from feedback was real but small beside what all designs missed.
 
-\paragraph{Implications.} For developers of adaptive acquisition, the lessons are methodological. Beating random
-selection is not evidence that feedback helps, so a method should be compared with the strongest fixed designs for
+\paragraph{Implications.} Beating random selection is not evidence that feedback helps, so an adaptive method
+should be compared with the strongest fixed designs for
 its objective, diversity samplers included, chosen on other data; with itself fed uninformative values; and with its
 settings chosen on held-out data, since our registered settings understated local-variance. Inference should treat
 studies, not slides, as the unit. For experimentalists, within simulated acquisition at 0.5--20\% of regions or
@@ -578,15 +602,13 @@ and won under conditions generous to feedback, since simulated measurements are 
 heterogeneous spots, a tuned feedback policy gained 0.02 to 0.05 recall at 2--10\% over the registered detection
 designs, but its estimated 0.01 to 0.03 over a diversity sampler was not detectable, so the diversity sampler is the
 default unless a gain of that size justifies the turnaround. At tile scale, the unit closest to ROI practice, no
-policy showed a detectable gain, but those nulls are loose, so this advice rests mainly on spots. Whether the results
-hold for other predictors or annotated biological targets would need prospective or annotated data; they agree with
-the benchmark's result for predictor training~\citep{zhu2026benchmarking}, although the two studies address
-different decisions.
+policy showed a detectable gain, but those nulls are loose, so this advice rests mainly on spots. The results agree
+with the benchmark's for predictor training~\citep{zhu2026benchmarking}, a different decision.
 
 \paragraph{Limitations.} \emph{Simulation.} The simulator is retrospective: a revealed region returns its measured
-expression without added noise, batch effects, or delay, conditions that if anything favour feedback. Spots,
-128\,$\mu$m HD pseudo-spots, and even 300\,$\mu$m tiles only approximate the units platforms select, and the batch
-and block simulations do not validate any platform.
+expression without noise, batch effects, or delay, which if anything favours feedback. Spots, 128\,$\mu$m HD
+pseudo-spots, and 300\,$\mu$m tiles only approximate the units platforms select, and the batch and block
+simulations validate no platform.
 
 \emph{Endpoints.} The ROIs are the 20\% of regions with the highest local-variance score, not annotated
 structures; high local variance can mark tissue boundaries, mixtures of cell types, or technical noise as well as
@@ -607,25 +629,24 @@ own data and SCR$^2$-ST not at all.
 \emph{Inference.} The registered stage-2 ablation tests use one permutation, with further seeds descriptive.
 Multiplicity is controlled within each registered family; with Benjamini--Hochberg over all 87 primary margins,
 the tuned detection margins at 2--10\% and one stage-1 batched margin are the only positive ones
-(Appendix~\ref{app:ledger}). The plans were registered in our own version-controlled repository rather than with an external
-registry, so their timing rests on commit records, which the supplementary material lists. The diversity
-sampler was a competitor, not a feasible-design candidate, which favours feedback in the detection comparisons. Budgets above 20\%
+(Appendix~\ref{app:ledger}). The plans were registered in our own repository, not an external registry, so their timing rests on
+commit records, which the supplementary material lists. The diversity
+sampler was a competitor, not a feasible-design candidate, which favours feedback in detection. Budgets above 20\%
 were not tested.
 
 \section{Conclusion}
 
 Across 22 human slides from 18 studies and four registered stages, the feedback policies we tested did not earn
 their measurement turnaround for reconstruction: the residual policy was significantly worse than a well-chosen
-fixed design at small budgets, also on a common held-out set, and feedback spent after that design did not improve
-on it. For heterogeneous regions, no policy detectably beat a diversity sampler without feedback, although with
-settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. Strong objective-matched fixed baselines, uninformative-feedback
-controls, tuning on held-out data, and study-level inference separate the value of feedback from the value of a
-good selection rule; new adaptive acquisition methods should be judged against them.
+fixed design at small budgets, also on a common held-out set, and feedback added after that design did not
+help. For heterogeneous regions, no policy detectably beat a diversity sampler without feedback, although with
+settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. Objective-matched fixed baselines, uninformative-feedback controls,
+held-out tuning, and study-level inference separate the value of feedback from that of a good selection rule; new
+adaptive acquisition methods should be judged against them.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, every result file, the registered plans
-with their commit dates, and the scripts that regenerate every table and figure from those results without the data;
-its README maps each part of the paper to the script and result file behind it. A public repository with the same
-layout will be linked on acceptance.
+with their commit dates, and scripts that regenerate every table and figure without the data; its README maps each
+part of the paper to its script and result file. A public repository will be linked on acceptance.
 
 \bibliographystyle{tmlr}
 \bibliography{references}

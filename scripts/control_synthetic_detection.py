@@ -1,5 +1,5 @@
 """
-Synthetic positive control for detection (Figure 1b): ROI amplitude versus the recall margin over coverage;
+Synthetic positive control for detection (Figure 2b): ROI amplitude versus the recall margin over coverage;
 writes results/control_synthetic_detection.json.
 """
 import os, sys, json

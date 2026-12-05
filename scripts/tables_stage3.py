@@ -1,5 +1,5 @@
 """
-Writes the stage-3 tables, Figure 3, and the comparator-inference and seed tables from the result files.
+Writes the stage-3 tables, Figure 4, and the comparator-inference and seed tables from the result files.
 Run: python -u scripts/tables_stage3.py
 """
 import os, sys, json

@@ -1,5 +1,5 @@
 """
-Writes the stage-1 tables, Figure 1, the slide table, and the appendix tables (paper/generated/,
+Writes the stage-1 tables, Figure 2, the slide table, and the appendix tables (paper/generated/,
 paper/*.pdf) from the result files.  Run: python -u scripts/tables_stage1.py
 """
 import os, sys, json, shutil
