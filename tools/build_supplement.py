@@ -25,7 +25,7 @@ HASH = re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]
 ANALYSES = ["stage1_analysis.py", "stage2_analysis.py", "stage2_comparator_inference.py", "stage3_analysis.py",
             "stage4_analysis.py"]
 TABLES = ["tables_stage1.py", "tables_stage2.py", "tables_stage3.py", "tables_stage4.py", "posthoc_robustness.py",
-          "posthoc_stage4.py", "claims_ledger.py", "figure_overview.py"]
+          "posthoc_estimand.py", "posthoc_stage4.py", "claims_ledger.py", "figure_overview.py"]
 
 README = """# Supplementary material
 

@@ -82,6 +82,7 @@ python scripts/tables_stage2.py
 python scripts/tables_stage3.py
 python scripts/tables_stage4.py
 python scripts/posthoc_robustness.py
+python scripts/posthoc_estimand.py
 python scripts/posthoc_stage4.py
 python scripts/claims_ledger.py
 python scripts/figure_overview.py
@@ -147,6 +148,7 @@ nothing else. Its training logs are in `sofisher_native_run/`, and `python scrip
 | Post hoc checks of the tuned policy (Appendix J) | `posthoc_stage4.py`; GPU part `posthoc_tuned_constant.py` | `stage4_posthoc.json`, `stage4_posthoc_runs.json` |
 | Native SOFisher run (Appendix M) | `sofisher_native_curve.py` | `sofisher_native.json` |
 | Post hoc robustness checks (Appendix N) | `posthoc_robustness.py` | `posthoc_robustness.json` |
+| Equal-study-weight sensitivity (Appendix N) | `posthoc_estimand.py` | `posthoc_estimand.json` |
 | Registered primary margins (Appendix O) | `claims_ledger.py` | `claims_ledger.json` |
 | All tables and figures | `tables_stage1.py` to `tables_stage4.py`, `figure_overview.py` | `paper/generated/`, `paper/*.pdf` |
 

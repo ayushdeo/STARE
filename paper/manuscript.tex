@@ -322,14 +322,16 @@ chosen on stage-2 results from the same slides, which favours the baseline.
 Each margin is a per-slide difference between two policies. We report its mean with a 95\% percentile bootstrap
 interval~\citep{efron1993introduction} that resamples whole studies~\citep{field2007bootstrapping} (5{,}000
 resamples), and an exact two-sided sign-flip test over the $2^{18}$ study-level sign
-patterns~\citep{winkler2014permutation}. Because resampling as few as 18 clusters can give intervals that are too
+patterns~\citep{winkler2014permutation}. Both target the mean margin over slides, which weights a study by its slides;
+equal study weights changed no Holm decision (post hoc; Appendix~\ref{app:robust}). Because resampling as few as 18 clusters can give intervals that are too
 narrow~\citep{cameron2008bootstrap}, we also report, post hoc, intervals obtained by inverting the sign-flip test
 (Appendix~\ref{app:robust}). Intervals are not adjusted for multiplicity; $p_H$ denotes $p$-values
 adjusted by Holm's procedure within a registered family~\citep{holm1979simple}. To make null results
 interpretable~\citep{altman1995absence}, we report the minimum detectable effect~\citep{bloom1995minimum}: the
 smallest true mean margin detected with 80\% power~\citep{cohen1988statistical}, estimated by simulation that
 resamples studies around the observed dispersion~\citep{arnold2011simulation}. For a family of $m$ margins we
-compute it at $\alpha=0.05/m$ (MDE$_H$), a conservative bound for the Holm decision.
+compute it at $\alpha=0.05/m$ (MDE$_H$), a conservative bound for the Holm decision. An MDE measures power and does not
+establish equivalence.
 
 The sign-flip test assumes exchangeable study margins, which holds only approximately for the feasible
 comparator, whose choice for each study uses the other 17. We therefore also report, post hoc, a bootstrap that
@@ -377,7 +379,7 @@ was run with exploration weight $\{0.25, 0.5, 1, 2\}$ and kernel width $\{0.05, 
 and for each held-out study the setting with the best mean recall on the other studies was applied, as for the
 feasible design. \emph{Headroom}: on one slide per tissue at 0.5--2\%, a greedy selection added, among 48 random
 candidates, the region that most increased held-out PCC computed with the true expression. It selects on its own
-evaluation score, so it is an optimistic bound, not a policy.
+evaluation score, so it is an optimistic reference, not a policy.
 
 \section{Results}
 
@@ -488,7 +490,7 @@ residual policy's deficit, yet the 50\% hybrid remained below $k$-means at 0.5\%
 2\% upward every hybrid was within $0.007$ PCC of MI-greedy (Table~\ref{tab:s3}, Appendix Figure~\ref{fig:s3}). For
 detection every hybrid margin lay between $-0.003$ and $+0.006$ recall ($p_H\ge0.76$). These nulls are tight: at
 2--10\% the MDE$_H$ values were 0.004 to 0.017 PCC and 0.004 to 0.026 recall, so gains above about 0.02 PCC or 0.03
-recall would probably have been detected, although the detection bound widens to 0.035--0.068 at 20\%. Feedback spent
+recall would probably have been detected, although the detection MDE$_H$ widens to 0.035--0.068 at 20\%. Feedback spent
 after a strong fixed design therefore added no detectable gain.
 
 To check that the hybrids used their feedback at all, we compared them with their permuted versions. With permuted
@@ -536,7 +538,7 @@ constant version selects in index order (Section~\ref{sec:ablations}), and its m
 on the common set to $0.011$--$0.017$ PCC at 0.5--2\%, none significant (descriptive). The evidence that the values
 helped reconstruction is therefore weaker than stage 2 suggested.
 
-\emph{Tuning.} Untuned settings could understate the local-variance policy. With its settings chosen for each
+\emph{Tuning.} With its settings chosen for each
 held-out study on the other studies, the policy beat the feasible detection design by
 $0.016$, $0.023$, and $0.049$ recall at 2, 5, and 10\% ($p_H=0.001$, $0.013$, $0.013$) and by $0.064$ at 20\%
 ($p_H=0.072$; Table~\ref{tab:s4}); every study received the grid's narrowest kernel (descriptive). By the registered
@@ -551,11 +553,11 @@ evaluated.
 \emph{Tiles.} Single spots are not a unit any platform selects, so we repeated the comparisons with 300\,$\mu$m
 tiles. No feedback policy beat the feasible design for reconstruction or detection, local-variance in two rounds fell
 below it at 48 tiles ($-0.059$ recall, $p_H=0.015$; Appendix~\ref{app:stage4}). These nulls are loose (MDE$_H$ 0.038 to 0.117 PCC and 0.036 to 0.083 recall), so
-the tile results rule out only large gains.
+at tile scale only large gains would probably have been detected.
 
-\emph{Headroom.} To estimate how much any selection could gain, a greedy bound with access to the true expression
+\emph{Headroom.} To estimate how much any selection could gain, a greedy reference with access to the true expression
 exceeded the best fixed design by $0.026$ to $0.166$ PCC on four slides at 0.5--2\%, while the residual policy stayed
-below the fixed design in all 12 cases. Because the bound selects on its own evaluation score, much of this gap may
+below the fixed design in all 12 cases. Because it selects on its own evaluation score, much of this gap may
 be optimism (descriptive; Appendix~\ref{app:stage4}).
 
 \emph{Robustness.} Further permutation seeds (Appendix~\ref{app:stage3}) and other evaluation gene sets
@@ -581,72 +583,68 @@ similar amounts, its gain over permuted feedback shrank to a non-significant 0.0
 feedback spent after a strong fixed design added nothing. This fits sensor-placement theory, under which placement
 matters more than observed values when uncertainty depends on locations alone~\citep{krause2008near}; our imputer's
 uncertainty has this property, while its predictions do not. For reconstruction, the selection rule mattered more
-than the feedback, though a better feedback policy is not ruled out (see Limitations).
+than the feedback, though a better feedback policy is not ruled out.
 
 \paragraph{Detection.} Detection is where feedback has the clearest route to helping, because each measurement shows
 where heterogeneity lies~\citep{garnett2012bayesian}, and the synthetic control confirmed that the simulator can
 register such a gain. On real slides, the tuned policy beat the registered detection designs and, by more, its own
-constant-feedback version, so the measured values contributed. Yet the diversity sampler, which uses no
-feedback, came close enough that no policy detectably beat it, suggesting that heterogeneous regions on these slides
-are spread widely enough for broad coverage to find many of them. With every design near random selection and the
+constant-feedback version, so the measured values contributed. Yet the diversity sampler, without
+feedback, came close enough that no policy detectably beat it, suggesting that broad coverage finds many of the
+heterogeneous regions on these slides. With every design near random selection and the
 oracle far above, the gain from feedback was real but small beside what all designs missed.
 
-\paragraph{Implications.} Beating random selection is not evidence that feedback helps, so an adaptive method
-should be compared with the strongest fixed designs for
+\paragraph{Implications.} An adaptive method should be compared not only with random selection but with the strongest fixed designs for
 its objective, diversity samplers included, chosen on other data; with itself fed uninformative values; and with its
 settings chosen on held-out data, since our registered settings understated local-variance. Inference should treat
 studies, not slides, as the unit. For experimentalists, within simulated acquisition at 0.5--20\% of regions or
 12--48 tiles, one imputer, and computational endpoints, a fixed design is the practical default for reconstruction
-($k$-means at the smallest budgets, MI-greedy above): it is computed before any measurement, avoids the turnaround,
-and won under conditions generous to feedback, since simulated measurements are exact and immediate. For
+($k$-means at the smallest budgets, MI-greedy above): it is computed before any measurement, avoids the turnaround
+(whose cost we did not model), and won under conditions generous to feedback, since simulated measurements are exact and immediate. For
 heterogeneous spots, a tuned feedback policy gained 0.02 to 0.05 recall at 2--10\% over the registered detection
 designs, but its estimated 0.01 to 0.03 over a diversity sampler was not detectable, so the diversity sampler is the
 default unless a gain of that size justifies the turnaround. At tile scale, the unit closest to ROI practice, no
-policy showed a detectable gain, but those nulls are loose, so this advice rests mainly on spots. The results agree
-with the benchmark's for predictor training~\citep{zhu2026benchmarking}, a different decision.
+policy showed a detectable gain, but those nulls are loose, so this advice rests mainly on spots.
 
 \paragraph{Limitations.} \emph{Simulation.} The simulator is retrospective: a revealed region returns its measured
 expression without noise, batch effects, or delay, which if anything favours feedback. Spots, 128\,$\mu$m HD
-pseudo-spots, and 300\,$\mu$m tiles only approximate the units platforms select, and the batch and block
-simulations validate no platform.
+pseudo-spots, and 300\,$\mu$m tiles approximate the units platforms select, and the batch and block
+runs validate no platform.
 
 \emph{Endpoints.} The ROIs are the 20\% of regions with the highest local-variance score, not annotated
 structures; high local variance can mark tissue boundaries, mixtures of cell types, or technical noise as well as
-targets such as tumour margins or immune niches. The detection results therefore concern computational
-heterogeneity and do not show whether feedback helps find a particular biological target. The local-variance
-policy estimates from measured values the same kind of statistic that defines the ROIs, and tuning moved its kernel
-toward the ROIs' neighbourhood scale, so the detection comparisons are set up favourably for feedback.
+targets such as tumour margins, so the detection results concern computational heterogeneity, not a particular
+biological target. Local-variance
+estimates from measured values the statistic that defines the ROIs, and tuning moved its kernel toward the ROIs'
+neighbourhood scale, so the detection comparisons favour feedback.
 
 \emph{Models and policies.} The 22-slide results use one imputer, whose hyperparameters were set on one of the 22
 slides (excluding it changed no conclusion; Appendix~\ref{app:robust}); the $k$-NN and kriging comparisons rest on
-five slides. The two feedback policies are hand-built heuristics, only local-variance was tuned, and no positive control
-showed that a reconstruction gain could be detected, so RQ1 bounds what the residual policy achieves, not what
-feedback can achieve. At the tuned kernel width a numerical floor in the implementation affects the first few picks; the results
+five slides. Both feedback policies are hand-built heuristics, only local-variance was tuned, and no positive control
+showed that a reconstruction gain could be detected, so RQ1 concerns what the residual policy achieves, not what
+any feedback policy could achieve. At the tuned kernel width a numerical floor in the implementation affects the first few picks; results
 describe the policy as implemented (Appendix~\ref{app:stage4}).
-The competitor samplers reimplement objectives; SOFisher was run natively only on its
-own data and SCR$^2$-ST not at all.
+The competitor samplers reimplement objectives; SOFisher ran natively only on its
+own data, SCR$^2$-ST not at all.
 
-\emph{Inference.} The registered stage-2 ablation tests use one permutation, with further seeds descriptive.
+\emph{Inference.} All four stages used the same 22 slides, so later stages are not independent replications. The registered stage-2 ablation tests use one permutation, with further seeds
+descriptive.
 Multiplicity is controlled within each registered family; with Benjamini--Hochberg over all 87 primary margins,
 the tuned detection margins at 2--10\% and one stage-1 batched margin are the only positive ones
 (Appendix~\ref{app:ledger}). The plans were registered in our own repository, not an external registry, so their timing rests on
-commit records, which the supplementary material lists. The diversity
+commit records. The diversity
 sampler was a competitor, not a feasible-design candidate, which favours feedback in detection. Budgets above 20\%
 were not tested.
 
 \section{Conclusion}
 
-Across 22 human slides from 18 studies and four registered stages, the feedback policies we tested did not earn
-their measurement turnaround for reconstruction: the residual policy was significantly worse than a well-chosen
-fixed design at small budgets, also on a common held-out set, and feedback added after that design did not
+Across 22 human slides from 18 studies and four registered stages, the feedback policies we tested did not beat
+a well-chosen fixed design for reconstruction: the residual policy was significantly worse than it at small budgets, also on a common held-out set, and feedback added after that design did not
 help. For heterogeneous regions, no policy detectably beat a diversity sampler without feedback, although with
-settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. Objective-matched fixed baselines, uninformative-feedback controls,
-held-out tuning, and study-level inference separate the value of feedback from that of a good selection rule; new
-adaptive acquisition methods should be judged against them.
+settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. New adaptive acquisition methods should be judged against
+objective-matched fixed baselines, uninformative-feedback controls, held-out tuning, and study-level inference.
 
-\paragraph{Reproducibility.} The supplementary material contains the code, every result file, the registered plans
-with their commit dates, and scripts that regenerate every table and figure without the data; its README maps each
-part of the paper to its script and result file. A public repository will be linked on acceptance.
+\paragraph{Reproducibility.} The supplementary material contains the code, every result file, the registered plans,
+and scripts that regenerate every table and figure without the data; a public repository will follow acceptance.
 
 \bibliographystyle{tmlr}
 \bibliography{references}
@@ -692,7 +690,9 @@ seeds 1 and 2 (1--4 for the repeated local-variance ablation). Imputer: image PC
 (median-heuristic bandwidth), ridge 10, graph $k=8$, 20 propagation steps, step size 0.5. $k$-NN imputer: $k=10$,
 joint image and space features. Kriging: image PCA 64, ridge 10, residual $k=10$. Placement kernels: feature PCA 64,
 median-heuristic lengthscale, noise $10^{-2}$. Error-reduction and residual policies: neighbourhood 15; the residual
-policy uses the 256 genes with the highest variance among profiled regions and 10 profiled neighbours.
+policy uses 10 profiled neighbours and the 256 genes with the highest variance among profiled regions, a set chosen
+from measured values alone and wider than the 50 evaluation genes, which are defined on the whole slide and are
+unknown to any policy.
 Local-variance: spatial kernel width 0.1 of the slide diagonal, exploration weight 0.5. Hybrids: coverage fraction
 $f\in\{0.5,0.8\}$, rounded up. Batched stage-3 runs: rounds of 5. Spiked control: 20 genes, 3 hotspots, radius 0.05
 of the diagonal, noise 0.1 of the reference standard deviation. Statistics: 5{,}000 bootstrap resamples; exact
@@ -887,7 +887,7 @@ with an unadjusted 95\% CI resampling studies.}
 Table~\ref{tab:s4secondary} gives the stage-4 secondary family. The residual policy's and the reconstruction
 hybrid's constant-feedback rows compare with a version that selects in index order (Section~\ref{sec:ablations}) and
 are not a test of what the values add. Table~\ref{tab:s4tiles} gives the tile-scale families,
-Table~\ref{tab:s4u} the ground-truth greedy bound, and Table~\ref{tab:s4posthoc} the post hoc checks of the tuned
+Table~\ref{tab:s4u} the ground-truth greedy reference, and Table~\ref{tab:s4posthoc} the post hoc checks of the tuned
 policy.
 
 \paragraph{Constant feedback at the tuned kernel width.} Under constant feedback the local-variance term should be
@@ -921,8 +921,8 @@ family of 9; MDE$_H$ at 80\% power and $\alpha=0.05/9$.}
 
 \begin{table}[H]
 \centering
-\caption{Ground-truth greedy bound (held-out PCC) against the best fixed design and the residual policy, one slide
-per tissue (descriptive). The bound selects on its own evaluation score and overstates what a policy could reach.}
+\caption{Ground-truth greedy reference (held-out PCC) against the best fixed design and the residual policy, one
+slide per tissue (descriptive). It selects on its own evaluation score and overstates what a policy could reach.}
 \label{tab:s4u}
 \fittable{\small\input{generated/stage4_U.tex}}
 \end{table}
@@ -982,7 +982,13 @@ rewards near $-1.7\times10^5$, so the figure shows rolling medians.
 \section{Post hoc robustness checks}
 \label{app:robust}
 
-Three checks on existing results (post hoc, descriptive). Random selection of $n$ of $N$ regions captures on
+Four checks on existing results (post hoc, descriptive). The registered tests sum margins within studies, so they
+target the mean over slides, in which a study with two slides counts twice. Recomputing all 87 registered primary
+margins with each study weighted equally (mean of study means, bootstrap and exact sign-flip test over study means,
+Holm within the registered family) changed no Holm decision. Estimates moved by a median of 0.002 and at most 0.011
+(local-variance minus the feasible design at 20\%, $+0.026$ to $+0.015$ recall), and the only sign changes were the
+stage-2 local-variance minus diversity margins at 2--10\%, which moved from between $+0.001$ and $+0.003$ to between
+$-0.004$ and $0.000$ (\texttt{posthoc\_estimand.py}). Random selection of $n$ of $N$ regions captures on
 average a fraction $n/N$ of any fixed ROI set; Table~\ref{tab:robust_random} gives each design's recall above this
 expectation. Table~\ref{tab:robust_intervals} sets the registered bootstrap intervals beside intervals from
 inverting the exact sign-flip test; the two disagree about excluding zero for three of 38 margins, including the
