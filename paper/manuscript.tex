@@ -614,7 +614,7 @@ runs validate no platform.
 structures; high local variance can mark tissue boundaries, mixtures of cell types, or technical noise as well as
 targets such as tumour margins, so the detection results concern computational heterogeneity, not a particular
 biological target. Local-variance
-estimates from measured values the statistic that defines the ROIs, and tuning moved its kernel toward the ROIs'
+estimates the same kind of statistic that defines the ROIs, and tuning moved its kernel toward the ROIs'
 neighbourhood scale, so the detection comparisons favour feedback.
 
 \emph{Models and policies.} The 22-slide results use one imputer, whose hyperparameters were set on one of the 22
@@ -643,8 +643,8 @@ help. For heterogeneous regions, no policy detectably beat a diversity sampler w
 settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. New adaptive acquisition methods should be judged against
 objective-matched fixed baselines, uninformative-feedback controls, held-out tuning, and study-level inference.
 
-\paragraph{Reproducibility.} The supplementary material contains the code, every result file, the registered plans,
-and scripts that regenerate every table and figure without the data; a public repository will follow acceptance.
+\paragraph{Reproducibility.} The supplementary material contains the code, all results, the registered plans,
+and scripts that regenerate every table and figure without the data; a public repository will be linked on acceptance.
 
 \bibliographystyle{tmlr}
 \bibliography{references}
