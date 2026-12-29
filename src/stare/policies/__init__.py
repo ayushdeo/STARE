@@ -10,7 +10,7 @@ from .naive import RandomPolicy, GridPolicy, VariancePolicy, KMeansImagePolicy
 from .oneshot import OneShotPolicy
 from .error_reduction import ErrorReductionPolicy
 from .placement import VarianceGreedyPolicy, MIGreedyPolicy
-from .local_variance import LocalVariancePolicy
+from .local_variance import LocalVariancePolicy, LocalVarianceGramPolicy
 from .competitors import DiversityPolicy, ROISeekingPolicy
 from .residual import ResidualPolicy
 from .feedback import FeedbackAblation

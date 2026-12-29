@@ -74,3 +74,52 @@ class LocalVariancePolicy(Policy):
 
         score = _zscore(exploit) + self.beta * _zscore(explore)
         return int(unpro[int(np.argmax(score))])
+
+
+class LocalVarianceGramPolicy(LocalVariancePolicy):
+    """The same policy with the gene dimension removed from the per-step cost. The mean over genes of the
+    kernel-weighted variance needs only inner products between measured profiles,
+        mean_g Var_i = T_i / S0_i - Q_i / S0_i^2,  T_i = sum_j K_ij |y_j|^2 / G,  Q_i = sum_jj' K_ij K_ij' y_j.y_j' / G,
+    so a step costs O(R t) instead of O(R G). Selections match LocalVariancePolicy (tests/test_stage5.py)."""
+
+    def _accumulate(self, state):
+        prof = [int(i) for i in state.profiled]
+        acc = self._acc
+        if acc is None or acc["slide"] is not state.slide or prof[:len(acc["done"])] != acc["done"]:
+            co = state.slide.region_coords.astype(np.float64)
+            R = co.shape[0]
+            acc = self._acc = {"slide": state.slide, "done": [], "co": co,
+                               "ell": max(float(np.linalg.norm(co.max(0) - co.min(0))) * self.lengthscale_frac, 1e-6),
+                               "S0": np.zeros(R), "T": np.zeros(R), "Q": np.zeros(R), "mind2": np.full(R, np.inf),
+                               "K": np.zeros((R, 64), order="F")}
+        for j in prof[len(acc["done"]):]:
+            X, t = state.slide.expression, len(acc["done"])
+            d2 = ((acc["co"] - acc["co"][j]) ** 2).sum(1)
+            k = np.exp(-d2 / (2.0 * acc["ell"] ** 2))
+            y = X[j].astype(np.float64)
+            yy = float(y @ y) / y.size
+            if t:
+                gram = X[acc["done"]].astype(np.float64) @ y / y.size
+                acc["Q"] += 2.0 * k * (acc["K"][:, :t] @ gram)
+            acc["Q"] += k * k * yy
+            acc["T"] += k * yy
+            acc["S0"] += k
+            np.minimum(acc["mind2"], d2, out=acc["mind2"])
+            if t >= acc["K"].shape[1]:
+                acc["K"] = np.concatenate([acc["K"], np.zeros_like(acc["K"])], axis=1, dtype=np.float64)
+                acc["K"] = np.asfortranarray(acc["K"])
+            acc["K"][:, t] = k
+            acc["done"].append(j)
+        return acc
+
+    def select(self, state: AcquisitionState):
+        unpro = state.unprofiled
+        if unpro.size == 0:
+            raise RuntimeError("no unprofiled region left")
+        if state.profiled.size == 0:
+            return self._cold_start(state, unpro)
+        acc = self._accumulate(state)
+        S0 = np.clip(acc["S0"][unpro], 1e-12, None)
+        exploit = np.clip(acc["T"][unpro] / S0 - acc["Q"][unpro] / S0 ** 2, 0.0, None)
+        score = _zscore(exploit) + self.beta * _zscore(np.sqrt(acc["mind2"][unpro]))
+        return int(unpro[int(np.argmax(score))])

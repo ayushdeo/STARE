@@ -291,6 +291,87 @@ class GraphFlowImputer(BaseImputer):
         return self._influence_uncertainty(state)
 
 
+class SpatialGPImputer(BaseImputer):
+    """Location-aware imputer (stage 5). Each gene is a Gaussian process whose kernel mixes GraphFlow's image
+    kernel with a Matern-3/2 kernel on physical distance, plus noise:
+
+        K = (1 - tau) * [(1 - w) K_image + w K_space(ell)] + tau I,   ell in units of the region pitch.
+
+    Nothing is tuned: predictions are averaged over the fixed grid below, weighting each setting by the marginal
+    likelihood it gives that gene's profiled values. Genes are independent, so predicting a subset of genes gives the
+    same values as predicting all of them. Used for scoring only; no policy reads it."""
+
+    SPACE_SHARE = (0.0, 0.25, 0.5, 0.75, 1.0)
+    LENGTHSCALES = (1.0, 2.0, 4.0, 8.0)
+    NOISE_SHARE = (0.05, 0.2, 0.5, 0.8, 0.95)
+
+    def __init__(self):
+        self._flow = GraphFlowImputer()
+        self._pitch_cache: dict = {}
+        self.last_weights: dict | None = None
+
+    def _pitch(self, slide: Slide) -> float:
+        def build():
+            from scipy.spatial import cKDTree
+            co = slide.region_coords.astype(np.float64)
+            return float(np.median(cKDTree(co).query(co, k=2)[0][:, 1]))
+        return _slide_cached(self._pitch_cache, slide, build)
+
+    @staticmethod
+    def _matern32(d):
+        a = np.sqrt(3.0) * d
+        return (1.0 + a) * np.exp(-a)
+
+    def predict(self, slide: Slide, prof: np.ndarray, target: np.ndarray) -> np.ndarray:
+        """(len(target), G) predictions from the expression of the profiled regions only."""
+        from scipy.linalg import cho_factor, cho_solve
+        from scipy.spatial.distance import cdist
+        prof, target = np.asarray(prof, dtype=int), np.asarray(target, dtype=int)
+        Y = slide.expression[prof].astype(np.float64)
+        mu, sd = Y.mean(0), Y.std(0)
+        if prof.size < 3:
+            return np.broadcast_to(mu, (target.size, Y.shape[1])).copy()
+        Z = (Y - mu) / np.where(sd > 1e-12, sd, 1.0)
+        phi = self._flow._rff(slide)
+        phi = phi / np.clip(np.linalg.norm(phi, axis=1, keepdims=True), 1e-12, None)
+        co = slide.region_coords.astype(np.float64) / self._pitch(slide)
+        Ipp, Itp = phi[prof] @ phi[prof].T, phi[target] @ phi[prof].T
+        Dpp, Dtp = cdist(co[prof], co[prof]), cdist(co[target], co[prof])
+        n = prof.size
+        spatial = {ell: (self._matern32(Dpp / ell), self._matern32(Dtp / ell)) for ell in self.LENGTHSCALES}
+        settings, logml, alphas = [], [], []
+        for w in self.SPACE_SHARE:
+            for ell in (self.LENGTHSCALES if w > 0 else (None,)):
+                K = (1.0 - w) * Ipp + (w * spatial[ell][0] if w > 0 else 0.0)
+                for tau in self.NOISE_SHARE:
+                    c = cho_factor((1.0 - tau) * K + tau * np.eye(n), lower=True, check_finite=False)
+                    a = cho_solve(c, Z, check_finite=False)
+                    quad = np.clip((Z * a).sum(0), 1e-12, None)
+                    # signal variance at its maximum-likelihood value, quad / n
+                    logml.append(-0.5 * n * np.log(quad / n) - np.log(np.diag(c[0])).sum())
+                    # weights of w = 0 settings are not split over lengthscales, so each kernel form counts once
+                    settings.append((w, ell, tau)); alphas.append((1.0 - tau) * a)
+        L = np.array(logml)
+        share = np.array([1.0 if s[0] == 0 else 1.0 / len(self.LENGTHSCALES) for s in settings])
+        L = L + np.log(share)[:, None]
+        W = np.exp(L - L.max(0)); W /= W.sum(0)
+        out = np.zeros((target.size, Y.shape[1]))
+        i = 0
+        for w in self.SPACE_SHARE:
+            for ell in (self.LENGTHSCALES if w > 0 else (None,)):
+                m = len(self.NOISE_SHARE)
+                a = sum(alphas[i + j] * W[i + j] for j in range(m)); i += m
+                out += ((1.0 - w) * Itp + (w * spatial[ell][1] if w > 0 else 0.0)) @ a
+        self.last_weights = {"space_share": float(np.mean(sum(W[k] * s[0] for k, s in enumerate(settings)))),
+                             "noise_share": float(np.mean(sum(W[k] * s[2] for k, s in enumerate(settings))))}
+        return mu + np.where(sd > 1e-12, sd, 0.0) * out
+
+    def impute(self, state: AcquisitionState) -> np.ndarray:
+        if state.profiled.size == 0:
+            return np.zeros((state.unprofiled.size, state.slide.expression.shape[1]))
+        return self.predict(state.slide, state.profiled, state.unprofiled)
+
+
 def build_imputer(name: str = config.IMPUTER) -> BaseImputer:
     if name == "knn":
         return KNNImputer()
@@ -298,6 +379,8 @@ def build_imputer(name: str = config.IMPUTER) -> BaseImputer:
         return LearnedKrigingImputer()
     if name in ("graphflow", "stflow"):
         return GraphFlowImputer()
+    if name == "spatial_gp":
+        return SpatialGPImputer()
     if name == "spaim":
         raise NotImplementedError(f"{name} imputer is not part of this package")
     raise ValueError(f"unknown imputer '{name}'")
