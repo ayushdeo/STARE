@@ -269,7 +269,7 @@ fig.savefig(PAPER / "fig_main.pdf"); fig.savefig(ROOT / "figures" / "fig_main.pn
 print(f"[write] {PAPER / 'fig_main.pdf'}")
 
 pc, dc = J("control_synthetic_reconstruction.json"), J("control_synthetic_detection.json")
-fig, axes = plt.subplots(1, 2, figsize=(5.6, 2.3), constrained_layout=True)
+fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.3), constrained_layout=True)
 ax = axes[0]
 ells = [str(e) for e in pc["rough_ells"]]
 for key, col, lab, mk in [("oracle_vs_bestcover", GREY, "oracle", "D"), ("error_reduction_vs_bestcover", C1, "error-reduction", "o")]:
@@ -279,7 +279,7 @@ for key, col, lab, mk in [("oracle_vs_bestcover", GREY, "oracle", "D"), ("error_
                 color=col, marker=mk, ms=4, capsize=2, elinewidth=1, label=lab)
 ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel("structure correlation length (regions)")
 ax.set_ylabel(r"$\Delta$ PCC vs hindsight benchmark"); ax.set_title("(a) Synthetic reconstruction", loc="left", fontsize=8.5)
-ax.legend(fontsize=6.5, loc="lower right")
+ax.legend(fontsize=6.5, loc="center right")
 ax = axes[1]
 al = [str(a) for a in dc["alphas"]]
 for key, col, lab, mk in [("local_variance_vs_bestcover", C2, "local-variance", "s"), ("error_reduction_vs_bestcover", C1, "error-reduction", "o")]:
@@ -290,6 +290,21 @@ for key, col, lab, mk in [("local_variance_vs_bestcover", C2, "local-variance", 
 ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel(r"ROI amplitude $a_{\mathrm{ROI}}$")
 ax.set_ylabel(r"$\Delta$ ROI recall vs hindsight benchmark"); ax.set_title("(b) Synthetic detection", loc="left", fontsize=8.5)
 ax.legend(fontsize=6.5, loc="upper left")
+ax = axes[2]
+s5 = {(r["ell"], r["amp"], r["imputer"]): r for r in J("stage5_control.json")["summary"] if r["margin"] == "grid_lv - best fixed"}
+amps = sorted({k[1] for k in s5})
+for imp, ell, col, lab, mk, ls in [("spatial_gp", 1.0, C2, "location-aware, length 1", "s", "-"),
+                                   ("spatial_gp", 1.5, C2, "location-aware, length 1.5", "^", "--"),
+                                   ("graphflow", 1.0, C1, "graph, length 1", "o", "-"),
+                                   ("graphflow", 1.5, C1, "graph, length 1.5", "D", "--")]:
+    m = [s5[ell, a, imp] for a in amps]
+    mean = [r["mean"] for r in m]
+    ax.errorbar(amps, mean, yerr=[[r["mean"] - r["ci95"][0] for r in m], [r["ci95"][1] - r["mean"] for r in m]],
+                color=col, marker=mk, ls=ls, ms=4, capsize=2, elinewidth=1, label=lab)
+ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xticks(amps); ax.set_xlabel(r"hidden amplitude $a_{\mathrm{hid}}$")
+ax.set_ylim(-0.075, 0.165)
+ax.set_ylabel(r"$\Delta$ PCC vs best fixed design"); ax.set_title("(c) Grid hybrid, by imputer", loc="left", fontsize=8.5)
+ax.legend(fontsize=6, loc="upper left")
 fig.savefig(PAPER / "fig_controls.pdf"); fig.savefig(ROOT / "figures" / "fig_controls.png", dpi=200)
 print(f"[write] {PAPER / 'fig_controls.pdf'}")
 

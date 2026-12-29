@@ -1,6 +1,6 @@
 """
-Every registered primary margin of the four stages (Appendix O), counted after Holm adjustment within its
-family and after Benjamini-Hochberg adjustment over all 87; writes results/claims_ledger.json.
+Every registered primary margin of the five stages (Appendix P), counted after Holm adjustment within its
+family and after Benjamini-Hochberg adjustment over all 99; writes results/claims_ledger.json.
 Run: python -u scripts/claims_ledger.py
 """
 import os, sys, json
@@ -100,9 +100,19 @@ def stage4():
     return out
 
 
+def stage5():
+    out = []
+    for r in J("stage5_summary.json")["primary"]:
+        g = ("5", ("residual" if r["margin"].startswith("residual") else "grid hybrid") + " $-$ feasible, location-aware imputer", "PCC")
+        out.append({"group": g, "family": "stage 5 primary (12)", "margin": r["margin"], "budget": r["budget"],
+                    "mean": r["mean"], "p": r["p"], "p_holm": r["p_holm"]})
+    assert len(out) == 12
+    return out
+
+
 def main():
-    allm = stage1() + stage2() + stage3() + stage4()
-    assert len(allm) == 87
+    allm = stage1() + stage2() + stage3() + stage4() + stage5()
+    assert len(allm) == 99
     for r, q in zip(allm, bh([r["p"] for r in allm])):
         r["q_bh_all"] = q
     groups = {}
@@ -121,7 +131,7 @@ def main():
 
     f = lambda x: f"${x:+.3f}$".replace("+", "{+}") if round(x, 3) != 0 else "$0.000$"
     out = [r"\begin{tabular}{llcccccc}", r"\toprule",
-           r" & & & & \multicolumn{2}{c}{Holm in family} & \multicolumn{2}{c}{BH over all 87} \\",
+           r" & & & & \multicolumn{2}{c}{Holm in family} & \multicolumn{2}{c}{BH over all 99} \\",
            r"\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
            r"Stage & Comparison (objective) & Margins & Range of $\Delta$ & $+$ & $-$ & $+$ & $-$ \\", r"\midrule"]
     last = None

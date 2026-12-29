@@ -23,8 +23,8 @@ FORBIDDEN = [r"ayush", r"\bdeo\b", r"abhijeet", r"southern california", r"\busc\
              r"gmail", r"aadeo"]
 HASH = re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}(?![0-9A-Za-z])")
 ANALYSES = ["stage1_analysis.py", "stage2_analysis.py", "stage2_comparator_inference.py", "stage3_analysis.py",
-            "stage4_analysis.py"]
-TABLES = ["tables_stage1.py", "tables_stage2.py", "tables_stage3.py", "tables_stage4.py", "posthoc_robustness.py",
+            "stage4_analysis.py", "stage5_analysis.py"]
+TABLES = ["tables_stage1.py", "tables_stage2.py", "tables_stage3.py", "tables_stage4.py", "tables_stage5.py", "posthoc_robustness.py",
           "posthoc_estimand.py", "posthoc_stage4.py", "claims_ledger.py", "figure_overview.py"]
 
 README = """# Supplementary material
@@ -39,7 +39,7 @@ Selection for Spatial Transcriptomics".
 | `src/stare/` | Simulator, imputers, policies, metrics, and study-level statistics |
 | `scripts/` | Experiments, registered analyses, and the scripts that write every table and figure |
 | `results/` | Every result reported in the paper (`earlier_slide_set/`: the seven-slide pilot used in Appendices A and C) |
-| `registered_plans/` | Verbatim excerpts of the four registered analysis plans; its README gives when each plan and its results were committed and maps the plans' names to the paper's terms |
+| `registered_plans/` | Verbatim copies of the five registered analysis plans; its README gives when each plan and its results were committed and maps the plans' names to the paper's terms |
 | `sofisher_native_run/`, `sofisher_resume_patch/` | TensorBoard logs of the native SOFisher run and the resume patch used for it |
 | `figures/` | Figure files the table scripts read or write |
 
@@ -64,7 +64,7 @@ the paper's terms used in this package.
 PLANS_README = """# Registered analysis plans
 
 Each stage's experiments, comparison families, and decision rules were committed before the experiments were run.
-The files here are verbatim excerpts of those plans as first committed. Dates are from the project's version
+The files here are verbatim copies of those plans as first committed (excerpts for stages 1 to 4). Dates are from the project's version
 history (ISO 8601); commit identifiers are withheld for anonymity.
 
 | Stage | Plan | Plan committed | Results governed | Results first committed after the plan |
@@ -183,7 +183,7 @@ def reproduce(blob):
         (pkg / "paper" / "generated").mkdir(parents=True, exist_ok=True)
         before = {f: json.loads((pkg / "results" / f).read_text(encoding="utf-8"))
                   for f in ("stage1_summary.json", "stage2_summary.json", "stage2_comparator_inference.json",
-                            "stage3_summary.json", "stage4_summary.json")}
+                            "stage3_summary.json", "stage4_summary.json", "stage5_summary.json")}
         for s in ANALYSES:
             if (err := run(pkg, s)):
                 return [err]

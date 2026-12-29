@@ -34,11 +34,13 @@ def _capture(self, data, *a, **k):
 def _load(name):
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-    for slow in ("mde80",):                       # power summaries are not needed here
-        if hasattr(mod, slow):
-            setattr(mod, slow, lambda *a, **k: None)
-    if hasattr(mod, "signflip_interval"):
-        mod.signflip_interval = lambda *a, **k: [None, None]
+    # power summaries and inversion intervals are not needed here
+    shared = [m for m in (mod, sys.modules.get("stage4_analysis")) if m is not None]    # stage 5 imports stage 4's
+    for m in shared:
+        if hasattr(m, "mde80"):
+            m.mde80 = lambda *a, **k: None
+        if hasattr(m, "signflip_interval"):
+            m.signflip_interval = lambda *a, **k: [None, None]
     return mod
 
 
@@ -88,6 +90,8 @@ def families():
     for part in ("E", "T", "P"):
         if isinstance(s4.get(part), dict) and "primary" in s4[part]:
             out.append((f"stage 4 {part} primary", s4[part]["primary"], calls, "p_holm"))
+    s5, calls = run_registered("stage5_analysis", "stage5_summary.json")
+    out.append(("stage 5 primary", s5["primary"], calls, "p_holm"))
     return out
 
 

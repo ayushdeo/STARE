@@ -1,5 +1,5 @@
 """
-Stage 1: sensitivity of the reconstruction margins to the evaluation gene set (Appendix K); writes
+Stage 1: sensitivity of the reconstruction margins to the evaluation gene set (Appendix L); writes
 results/stage1_gene_sets.json.  Run: python -u scripts/stage1_gene_sets.py
 """
 import os, sys, json, pickle

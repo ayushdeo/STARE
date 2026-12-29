@@ -1,5 +1,5 @@
 """
-Post hoc robustness checks on existing results (Appendix N): recall above the expectation of random
+Post hoc robustness checks on existing results (Appendix O): recall above the expectation of random
 selection, intervals from inverting the exact study-level sign-flip test, and the primary analyses without the
 slide used to set the imputer's hyperparameters.  Run: python -u scripts/posthoc_robustness.py
 """
@@ -71,9 +71,9 @@ def boot(x, cl):
 
 
 def main():
-    R2, S3 = J("stage2_runs.json"), J("stage3_runs.json")
+    R2, S3, S5 = J("stage2_runs.json"), J("stage3_runs.json"), J("stage5_runs.json")
     L, CL = R2["slides"], list(R2["grouping"]["clusters"])
-    assert S3["slides"] == L
+    assert S3["slides"] == L and S5["slides"] == L
     A, POOL, H = R2["A"], R2["na_pool"], S3["H"]
     audit = J("unit_scale_audit.json")["rows"]
     N = np.array([audit[l.split(":")[1]]["n_spots_in_tissue"] for l in L], float)
@@ -81,7 +81,11 @@ def main():
     def col(b, p, m, keep):
         return np.array([A[l][b][p][m] for l, k in zip(L, keep) if k], float)
 
-    def feasible(b, m, keep):
+    def col5(b, p, m, keep):
+        """Stage-5 PCC on the common evaluation set under the location-aware imputer."""
+        return np.array([S5["E"][l][b][p]["spatial_gp"]["pcc"] for l, k in zip(L, keep) if k], float)
+
+    def feasible(b, m, keep, col=col):
         """Leave-one-study-out choice among the non-adaptive pool, restricted to the kept slides."""
         cl = np.array([c for c, k in zip(CL, keep) if k], dtype=object)
         vals = {p: col(b, p, m, keep) for p in POOL}
@@ -92,7 +96,7 @@ def main():
         return out
 
     def primary(keep):
-        """Registered primary margins of stage 2 (18) and stage 3 (20) on the kept slides."""
+        """Registered primary margins of stages 2 (18), 3 (20), and 5 (12) on the kept slides."""
         s2, s3 = [], []
         for b in BUD:
             s2.append(("RQ1: residual - feasible (PCC)", b, col(b, "residual", "pcc", keep) - feasible(b, "pcc", keep)))
@@ -111,7 +115,12 @@ def main():
                 hyb = np.array([H[l][b][f"hyb_det_f{f}"]["recall"] for l, k in zip(L, keep) if k])
                 s3.append((f"RQ3: detection {f * 100:g}% hybrid - {NAME[S3['det_rule'][b]]}", b,
                            hyb - col(b, S3["det_rule"][b], "recall", keep)))
-        return {"stage 2": s2, "stage 3": s3}
+        s5 = []
+        for b in BUD:
+            f = feasible(b, "pcc", keep, col5)
+            s5.append(("RQ1: residual - feasible, location-aware imputer (PCC)", b, col5(b, "residual", "pcc", keep) - f))
+            s5.append(("RQ3: grid hybrid - feasible, location-aware imputer (PCC)", b, col5(b, "grid_lv", "pcc", keep) - f))
+        return {"stage 2": s2, "stage 3": s3, "stage 5": s5}
 
     out = {"status": "post hoc robustness checks of existing results (descriptive)"}
     full = np.ones(len(L), bool)

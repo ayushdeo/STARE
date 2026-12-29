@@ -28,13 +28,17 @@ the whole section, and capturing molecularly heterogeneous regions.
 
 - **Simulator.** We used 22 human HEST-1k slides from 18 studies (prostate, kidney, lung, colon). Measuring a region
   reveals its recorded expression, and a fixed image encoder (UNI2-h) and imputer predict the rest of the section.
+- **Two imputers.** The first links mainly regions that look alike. The second also uses physical distance, so a
+  measurement informs the tissue beside it.
 - **Strong comparators.** Each feedback policy was compared with the fixed design for its objective, chosen on
   held-out studies, and with a diversity sampler.
 - **Feedback ablations.** Each policy was also run on permuted or constant values. If it does as well without
   informative values, the feedback was not what helped.
 - **Study-level inference.** The 18 studies are the units of inference. We used study-cluster bootstrap intervals,
   exact sign-flip tests, and Holm adjustment within each registered family.
-- **Registration.** Each of the four analysis stages was committed before its experiments were run
+- **Positive controls.** Synthetic slides and genes injected into the real slides test whether the protocol can detect
+  a gain from feedback when one exists.
+- **Registration.** Each of the five analysis stages was committed before its experiments were run
   ([`registered_plans/`](registered_plans/)).
 
 ## What we found
@@ -42,12 +46,14 @@ the whole section, and capturing molecularly heterogeneous regions.
 | Question | Result |
 |---|---|
 | **RQ1** Reconstruction | A policy targeting the imputer's error fell significantly below the fixed design at small budgets (by 0.092 Pearson correlation at 0.5%). A version of its rule that ignores measured values trailed by similar amounts, so the selection rule caused the gap, not the feedback. |
+| **RQ1** with a location-aware imputer | No feedback policy beat the fixed design. A hybrid that gained on synthetic slides fell below it by 0.056 to 0.007, significantly at five of six budgets. |
 | **RQ2** Heterogeneous regions | The registered policy did not detectably beat a fixed design. With settings chosen on other studies, it beat the registered fixed designs by 0.016 to 0.049 recall at 2–10% budgets, but not detectably the diversity sampler. |
 | **RQ3** Feedback after a fixed design | Spending the last half or fifth of the budget on feedback never beat the fixed design alone. This null has 80% power for gains of 0.02 correlation and 0.03 recall. |
 | **RQ4** Batches and tiles (exploratory) | Batches of five regions neither eroded nor established a detection advantage. With 300 µm tiles, no feedback policy beat the fixed design (a looser null). |
 
-Within simulated budgets, one imputer, and computational endpoints, no feedback policy we tested detectably beat the
-strongest fixed design for either objective. Adaptive acquisition methods should therefore be benchmarked against
+Within simulated budgets, two imputers, and computational endpoints, no feedback policy we tested detectably beat the
+strongest fixed design for either objective. The positive controls showed that the protocol can detect a reconstruction
+gain, but on real slides only a strong one. Adaptive acquisition methods should therefore be benchmarked against
 the strongest objective-matched fixed designs, against themselves without informative feedback, and with settings
 chosen on held-out data.
 
@@ -65,9 +71,10 @@ git clone https://github.com/ayushdeo/STARE.git
 cd STARE
 pip install -e .
 
-# rerun the synthetic positive controls of Figure 2 (optional, about 6 minutes)
+# rerun the synthetic positive controls of Figure 2 (optional, about 12 minutes)
 python scripts/control_synthetic_reconstruction.py
 python scripts/control_synthetic_detection.py
+python scripts/stage5_control.py
 
 # recompute the registered analyses from the run files (optional: their outputs are committed)
 python scripts/stage1_analysis.py
@@ -75,12 +82,14 @@ python scripts/stage2_analysis.py
 python scripts/stage2_comparator_inference.py
 python scripts/stage3_analysis.py
 python scripts/stage4_analysis.py
+python scripts/stage5_analysis.py
 
 # write every table (paper/generated/) and figure (paper/*.pdf, figures/)
 python scripts/tables_stage1.py
 python scripts/tables_stage2.py
 python scripts/tables_stage3.py
 python scripts/tables_stage4.py
+python scripts/tables_stage5.py
 python scripts/posthoc_robustness.py
 python scripts/posthoc_estimand.py
 python scripts/posthoc_stage4.py
@@ -121,6 +130,7 @@ python scripts/stage1_batched.py
 python scripts/stage2_experiments.py --part AB         # stage 2
 python scripts/stage3_experiments.py --part HSR        # stage 3
 python scripts/stage4_experiments.py --part ETPU       # stage 4
+python scripts/stage5_experiments.py                   # stage 5 (about one night)
 python scripts/posthoc_tuned_constant.py               # constant-feedback control at the tuned settings
 ```
 
@@ -128,7 +138,7 @@ Then run step 1 to recompute the analyses and tables. Settings and seeds are fix
 Slide embeddings and placements are cached under `cache/`, and the experiment scripts checkpoint after every slide
 and resume where they stopped. The paper's runs used a laptop with an NVIDIA RTX 4070.
 
-The native SOFisher run (Appendix M) used the authors' code with
+The native SOFisher run (Appendix N) used the authors' code with
 [`sofisher_resume_patch/apply_resume.py`](sofisher_resume_patch/apply_resume.py), which adds checkpointing and
 nothing else. Its training logs are in `sofisher_native_run/`, and `python scripts/sofisher_native_curve.py` (needs
 `tbparse`) reads them.
@@ -139,18 +149,19 @@ nothing else. Its training logs are in `sofisher_native_run/`, and `python scrip
 |---|---|---|
 | Slide set (Section 3.2, Appendix A) | `select_slides.py`, `unit_scale_audit.py` | `slide_selection.json`, `unit_scale_audit.json` |
 | Acquisition loop example (Figure 1b) | `figure_overview.py` | none (synthetic slide) |
-| Synthetic positive controls (Figure 2) | `control_synthetic_reconstruction.py`, `control_synthetic_detection.py` | `control_synthetic_*.json` |
+| Synthetic positive controls (Figure 2) | `control_synthetic_reconstruction.py`, `control_synthetic_detection.py`, `stage5_control.py` | `control_synthetic_*.json`, `stage5_control.json` |
 | Stage 1 (Appendix D; RQ4 batches) | `stage1_*.py`; analysis `stage1_analysis.py` | `stage1_*.json` |
-| Stage 2: RQ1 and RQ2 (Tables 1–2, Figure 3, Appendix G) | `stage2_experiments.py`, `stage2_analysis.py` | `stage2_runs.json`, `stage2_summary.json` |
+| Stage 2: RQ1 and RQ2 (Table 1, Figure 3, Appendix G) | `stage2_experiments.py`, `stage2_analysis.py` | `stage2_runs.json`, `stage2_summary.json` |
 | Comparator inference (Appendix F) | `stage2_comparator_inference.py` | `stage2_comparator_inference.json` |
-| Stage 3: RQ3 and RQ4 (Table 3, Figure 4, Appendix I) | `stage3_experiments.py`, `stage3_analysis.py` | `stage3_runs.json`, `stage3_summary.json` |
-| Stage 4 (Table 4, Appendix J) | `stage4_experiments.py`, `stage4_analysis.py` | `stage4_runs.json`, `stage4_summary.json` |
+| Stage 3: RQ3 and RQ4 (Table 16, Figure 4, Appendix I) | `stage3_experiments.py`, `stage3_analysis.py` | `stage3_runs.json`, `stage3_summary.json` |
+| Stage 4 (Table 2, Appendix J) | `stage4_experiments.py`, `stage4_analysis.py` | `stage4_runs.json`, `stage4_summary.json` |
+| Stage 5: location-aware imputer (Table 3, Appendix K) | `stage5_experiments.py`, `stage5_control.py`, `stage5_analysis.py` | `stage5_runs.json`, `stage5_control.json`, `stage5_summary.json` |
 | Post hoc checks of the tuned policy (Appendix J) | `posthoc_stage4.py`; GPU part `posthoc_tuned_constant.py` | `stage4_posthoc.json`, `stage4_posthoc_runs.json` |
-| Native SOFisher run (Appendix M) | `sofisher_native_curve.py` | `sofisher_native.json` |
-| Post hoc robustness checks (Appendix N) | `posthoc_robustness.py` | `posthoc_robustness.json` |
-| Equal-study-weight sensitivity (Appendix N) | `posthoc_estimand.py` | `posthoc_estimand.json` |
-| Registered primary margins (Appendix O) | `claims_ledger.py` | `claims_ledger.json` |
-| All tables and figures | `tables_stage1.py` to `tables_stage4.py`, `figure_overview.py` | `paper/generated/`, `paper/*.pdf` |
+| Native SOFisher run (Appendix N) | `sofisher_native_curve.py` | `sofisher_native.json` |
+| Post hoc robustness checks (Appendix O) | `posthoc_robustness.py` | `posthoc_robustness.json` |
+| Equal-study-weight sensitivity (Appendix O) | `posthoc_estimand.py` | `posthoc_estimand.json` |
+| Registered primary margins (Appendix P) | `claims_ledger.py` | `claims_ledger.json` |
+| All tables and figures | `tables_stage1.py` to `tables_stage5.py`, `figure_overview.py` | `paper/generated/`, `paper/*.pdf` |
 
 Scripts are in `scripts/` and result files in `results/`. `results/earlier_slide_set/` holds the seven-slide pilot
 used in Appendices A and C.
@@ -162,7 +173,7 @@ used in Appendices A and C.
 | `src/stare/` | Simulator, data loading, imputers, policies (`policies/`), metrics, study-level statistics |
 | `scripts/` | Experiments, registered analyses, and the scripts that write every table and figure |
 | `results/` | Every result reported in the paper |
-| `registered_plans/` | Verbatim excerpts of the four registered plans, with the commits that date them |
+| `registered_plans/` | Verbatim copies of the five registered plans, with the commits that date them |
 | `paper/` | Manuscript source, bibliography, generated tables, and figures |
 | `figures/` | PNG copies of the figures and the SOFisher curve the stage-1 table script copies into `paper/` |
 | `sofisher_native_run/`, `sofisher_resume_patch/` | Native SOFisher training logs and the patch used for that run |

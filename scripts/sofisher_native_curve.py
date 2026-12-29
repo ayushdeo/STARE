@@ -1,6 +1,6 @@
 """
 Reads the TensorBoard logs of the native SOFisher run (sofisher_native_run/) and writes the evaluation-reward
-curve (results/sofisher_native.json, Appendix M).  Run: python -u scripts/sofisher_native_curve.py
+curve (results/sofisher_native.json, Appendix N).  Run: python -u scripts/sofisher_native_curve.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
