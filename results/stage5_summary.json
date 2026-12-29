@@ -1,0 +1,1942 @@
+{
+ "status": "registered stage-5 analysis (registered_plans/stage5.md)",
+ "primary": [
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.03138224584514541,
+   "ci95_boot": [
+    -0.05424691836227095,
+    -0.007543089026506855
+   ],
+   "ci95_signflip": [
+    -0.05796023511635877,
+    -0.005909815335968428
+   ],
+   "p": 0.0197296142578125,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.1381072998046875,
+   "mde80_family": 0.0525
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.05618055510227706,
+   "ci95_boot": [
+    -0.08946194929963859,
+    -0.027546846339339345
+   ],
+   "ci95_signflip": [
+    -0.09128208432639408,
+    -0.02416931303757521
+   ],
+   "p": 0.00154876708984375,
+   "n_pos": 6,
+   "n": 22,
+   "p_holm": 0.0154876708984375,
+   "mde80_family": 0.0838
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": -0.007907338944811533,
+   "ci95_boot": [
+    -0.022026970152765425,
+    0.005692369570030785
+   ],
+   "ci95_signflip": [
+    -0.023259569691124853,
+    0.007903490975661636
+   ],
+   "p": 0.29697418212890625,
+   "n_pos": 11,
+   "n": 22,
+   "p_holm": 0.5939483642578125,
+   "mde80_family": 0.0333
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": -0.028357022127042542,
+   "ci95_boot": [
+    -0.05224966934624313,
+    -0.0017025349054852893
+   ],
+   "ci95_signflip": [
+    -0.056117213678762684,
+    0.0014692176616244819
+   ],
+   "p": 0.06073760986328125,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 0.30368804931640625,
+   "mde80_family": 0.0511
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": -0.013492116588061948,
+   "ci95_boot": [
+    -0.027143926315379922,
+    0.0008630820089790882
+   ],
+   "ci95_signflip": [
+    -0.028026092947558298,
+    0.0027270684947134707
+   ],
+   "p": 0.10164642333984375,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 0.406585693359375,
+   "mde80_family": 0.0305
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": -0.035178523289798425,
+   "ci95_boot": [
+    -0.05318751982796617,
+    -0.015914483656211485
+   ],
+   "ci95_signflip": [
+    -0.05576963454112681,
+    -0.013559366193577938
+   ],
+   "p": 0.00443267822265625,
+   "n_pos": 4,
+   "n": 22,
+   "p_holm": 0.03546142578125,
+   "mde80_family": 0.0444
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": -0.004470175331511611,
+   "ci95_boot": [
+    -0.01222381598012657,
+    0.003498351871158767
+   ],
+   "ci95_signflip": [
+    -0.012758213468902536,
+    0.004134988023034606
+   ],
+   "p": 0.33331298828125,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.5939483642578125,
+   "mde80_family": 0.0179
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": -0.02122345232524814,
+   "ci95_boot": [
+    -0.03045050827426238,
+    -0.012729815404027012
+   ],
+   "ci95_signflip": [
+    -0.030265120830515843,
+    -0.011504029850743211
+   ],
+   "p": 4.57763671875e-05,
+   "n_pos": 2,
+   "n": 22,
+   "p_holm": 0.00054931640625,
+   "mde80_family": 0.0208
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": -0.003268424787423202,
+   "ci95_boot": [
+    -0.006964875396597636,
+    0.001634080294094397
+   ],
+   "ci95_signflip": [
+    -0.0074783795494233855,
+    0.0015655336394613298
+   ],
+   "p": 0.16547393798828125,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.49642181396484375,
+   "mde80_family": 0.0081
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": -0.013880144347080431,
+   "ci95_boot": [
+    -0.02188317248179969,
+    -0.005955034998733605
+   ],
+   "ci95_signflip": [
+    -0.0222844357763124,
+    -0.004599206103622186
+   ],
+   "p": 0.00278472900390625,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.02506256103515625,
+   "mde80_family": 0.0192
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "residual - feasible (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": -0.002545273510879434,
+   "ci95_boot": [
+    -0.004662473187831972,
+    -0.0002632630443041173
+   ],
+   "ci95_signflip": [
+    -0.004887319472255597,
+    -4.342775764022527e-05
+   ],
+   "p": 0.0456085205078125,
+   "n_pos": 4,
+   "n": 22,
+   "p_holm": 0.273651123046875,
+   "mde80_family": 0.0048
+  },
+  {
+   "family": "stage 5 primary",
+   "margin": "grid + local-variance - feasible (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": -0.006740848583716877,
+   "ci95_boot": [
+    -0.010616423829501526,
+    -0.0032470396133027464
+   ],
+   "ci95_signflip": [
+    -0.010767465797093756,
+    -0.0026257990742921886
+   ],
+   "p": 0.00115966796875,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.01275634765625,
+   "mde80_family": 0.0097
+  }
+ ],
+ "secondary": [
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.012371331137657928,
+   "ci95_boot": [
+    -0.039334207265595465,
+    0.015430108570666201
+   ],
+   "ci95_signflip": [
+    -0.044123191756467145,
+    0.019255070496415585
+   ],
+   "p": 0.4154052734375,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.073
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.010148871915275127,
+   "ci95_boot": [
+    -0.03960710953754745,
+    0.030386327809943072
+   ],
+   "ci95_signflip": [
+    -0.04381729670482367,
+    0.030435410852964948
+   ],
+   "p": 0.6657180786132812,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0625
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.015024557930403065,
+   "ci95_boot": [
+    -0.03516340620227196,
+    0.003842448784526256
+   ],
+   "ci95_signflip": [
+    -0.037594483221621566,
+    0.006729915572416987
+   ],
+   "p": 0.1708984375,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.056
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - kmeans (PCC, location-aware)",
+   "budget": "0.005",
+   "mean": -0.015995511501992046,
+   "ci95_boot": [
+    -0.037301450020090055,
+    0.0029857987487351863
+   ],
+   "ci95_signflip": [
+    -0.04047574962801076,
+    0.005518897604442522
+   ],
+   "p": 0.13849639892578125,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0674
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.005",
+   "mean": -0.0993249257090079,
+   "ci95_boot": [
+    -0.13845743984897244,
+    -0.06868216997186818
+   ],
+   "ci95_signflip": [
+    -0.14200091598074246,
+    -0.06473510357150214
+   ],
+   "p": 7.62939453125e-06,
+   "n_pos": 1,
+   "n": 22,
+   "p_holm": 0.0002288818359375,
+   "mde80_family": 0.1103
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": -0.013492169243925552,
+   "ci95_boot": [
+    -0.03641387710149712,
+    0.013181933532788204
+   ],
+   "ci95_signflip": [
+    -0.039840516458884964,
+    0.016119396809805495
+   ],
+   "p": 0.33510589599609375,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0517
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": 0.0016283267694002423,
+   "ci95_boot": [
+    -0.023852425293576198,
+    0.03253035160816866
+   ],
+   "ci95_signflip": [
+    -0.025570312279690255,
+    0.033859602068151744
+   ],
+   "p": 0.9210968017578125,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0702
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": 0.008237517632035523,
+   "ci95_boot": [
+    -0.006968661277285212,
+    0.02324929363700655
+   ],
+   "ci95_signflip": [
+    -0.008788819328528059,
+    0.025131638021393992
+   ],
+   "p": 0.32535552978515625,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.04
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - kmeans (PCC, location-aware)",
+   "budget": "0.010",
+   "mean": -0.011018800285760742,
+   "ci95_boot": [
+    -0.022960445731234288,
+    0.00041815352304486425
+   ],
+   "ci95_signflip": [
+    -0.024383805187744037,
+    0.001450403003245448
+   ],
+   "p": 0.07940673828125,
+   "n_pos": 10,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0344
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.010",
+   "mean": -0.09362880829841727,
+   "ci95_boot": [
+    -0.12022318444191483,
+    -0.06946993632444784
+   ],
+   "ci95_signflip": [
+    -0.12305818613701694,
+    -0.06551173549784917
+   ],
+   "p": 7.62939453125e-06,
+   "n_pos": 0,
+   "n": 22,
+   "p_holm": 0.0002288818359375,
+   "mde80_family": 0.0716
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": -0.020175290693042115,
+   "ci95_boot": [
+    -0.03512621378366748,
+    -0.006270847676158448
+   ],
+   "ci95_signflip": [
+    -0.03613424431001296,
+    -0.004532835781303999
+   ],
+   "p": 0.0152740478515625,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.3207550048828125,
+   "mde80_family": 0.0413
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": 0.003755644069859276,
+   "ci95_boot": [
+    -0.011331315610237598,
+    0.024566656819616967
+   ],
+   "ci95_signflip": [
+    -0.013209721363453018,
+    0.024868348878153076
+   ],
+   "p": 0.7879104614257812,
+   "n_pos": 10,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0308
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": 0.009230478863386748,
+   "ci95_boot": [
+    -0.00825379871392585,
+    0.02837793196225638
+   ],
+   "ci95_signflip": [
+    -0.011589371753726466,
+    0.029185127905491406
+   ],
+   "p": 0.455657958984375,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.039
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - mi_greedy (PCC, location-aware)",
+   "budget": "0.020",
+   "mean": -0.0051106042312207365,
+   "ci95_boot": [
+    -0.018063668959204096,
+    0.012547991245056978
+   ],
+   "ci95_signflip": [
+    -0.02004731065799858,
+    0.013224899920609058
+   ],
+   "p": 0.5504302978515625,
+   "n_pos": 6,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0296
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.020",
+   "mean": -0.06975017903659136,
+   "ci95_boot": [
+    -0.08970489313874674,
+    -0.052529603685481215
+   ],
+   "ci95_signflip": [
+    -0.09122713654464175,
+    -0.0498938556299989
+   ],
+   "p": 7.62939453125e-06,
+   "n_pos": 1,
+   "n": 22,
+   "p_holm": 0.0002288818359375,
+   "mde80_family": 0.0585
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": -0.016606953947096693,
+   "ci95_boot": [
+    -0.02533334827941332,
+    -0.006984829912951484
+   ],
+   "ci95_signflip": [
+    -0.025929647572430374,
+    -0.00593036723993258
+   ],
+   "p": 0.004638671875,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.106689453125,
+   "mde80_family": 0.0216
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": -0.007250527594990803,
+   "ci95_boot": [
+    -0.014296827110482286,
+    0.0006499985327570961
+   ],
+   "ci95_signflip": [
+    -0.014721994997414679,
+    0.0018344087245669841
+   ],
+   "p": 0.10341644287109375,
+   "n_pos": 8,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0186
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": 0.001930777324072864,
+   "ci95_boot": [
+    -0.007920833300049696,
+    0.010213270660415644
+   ],
+   "ci95_signflip": [
+    -0.00834706922850387,
+    0.010999339109857391
+   ],
+   "p": 0.7510528564453125,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0279
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - mi_greedy (PCC, location-aware)",
+   "budget": "0.050",
+   "mean": -0.004130587918570405,
+   "ci95_boot": [
+    -0.011133990267343708,
+    0.002587657886671624
+   ],
+   "ci95_signflip": [
+    -0.011821347980352396,
+    0.0035999013072651144
+   ],
+   "p": 0.2900543212890625,
+   "n_pos": 8,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0184
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.050",
+   "mean": -0.03853735240175368,
+   "ci95_boot": [
+    -0.048170914146258265,
+    -0.0300635076768077
+   ],
+   "ci95_signflip": [
+    -0.0483719010023555,
+    -0.028710655736162313
+   ],
+   "p": 7.62939453125e-06,
+   "n_pos": 0,
+   "n": 22,
+   "p_holm": 0.0002288818359375,
+   "mde80_family": 0.0275
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": -0.013880144347080431,
+   "ci95_boot": [
+    -0.02188317248179969,
+    -0.005955034998733605
+   ],
+   "ci95_signflip": [
+    -0.0222844357763124,
+    -0.004599206103622186
+   ],
+   "p": 0.00278472900390625,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.06683349609375,
+   "mde80_family": 0.0227
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": -0.005632689332889023,
+   "ci95_boot": [
+    -0.01290177599998988,
+    0.0008764222478922765
+   ],
+   "ci95_signflip": [
+    -0.012968428542257179,
+    0.0021332601787329092
+   ],
+   "p": 0.18109130859375,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0187
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": 0.002034058237093653,
+   "ci95_boot": [
+    -0.0015424086034942252,
+    0.005722906771981633
+   ],
+   "ci95_signflip": [
+    -0.0018549412345502101,
+    0.006019521142107272
+   ],
+   "p": 0.28295135498046875,
+   "n_pos": 12,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0082
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - mi_greedy (PCC, location-aware)",
+   "budget": "0.100",
+   "mean": -0.0020331971036183756,
+   "ci95_boot": [
+    -0.005410438145271947,
+    0.0018264021510456267
+   ],
+   "ci95_signflip": [
+    -0.005832349260923781,
+    0.002022327170572144
+   ],
+   "p": 0.29799652099609375,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.009
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.100",
+   "mean": -0.019851909375867338,
+   "ci95_boot": [
+    -0.02690379547771362,
+    -0.013144174373478803
+   ],
+   "ci95_signflip": [
+    -0.02742000817679345,
+    -0.01177607460586095
+   ],
+   "p": 2.288818359375e-05,
+   "n_pos": 1,
+   "n": 22,
+   "p_holm": 0.0005950927734375,
+   "mde80_family": 0.0183
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - grid (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": -0.006740848583716877,
+   "ci95_boot": [
+    -0.010616423829501526,
+    -0.0032470396133027464
+   ],
+   "ci95_signflip": [
+    -0.010767465797093756,
+    -0.0026257990742921886
+   ],
+   "p": 0.00115966796875,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.02899169921875,
+   "mde80_family": 0.0115
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": -0.0026353922170489056,
+   "ci95_boot": [
+    -0.005696923563261751,
+    -0.00015492715659578854
+   ],
+   "ci95_signflip": [
+    -0.00566558859917827,
+    0.00025366106343935465
+   ],
+   "p": 0.0764923095703125,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0093
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "residual - permuted (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": 0.00014881685747049217,
+   "ci95_boot": [
+    -0.002980864878966208,
+    0.003428915254490577
+   ],
+   "ci95_signflip": [
+    -0.003486634911211187,
+    0.003777552299316392
+   ],
+   "p": 0.9349136352539062,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.007
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "reconstruction hybrid - mi_greedy (PCC, location-aware)",
+   "budget": "0.200",
+   "mean": -0.0006396267628478321,
+   "ci95_boot": [
+    -0.0022905828184071027,
+    0.0010028015734757144
+   ],
+   "ci95_signflip": [
+    -0.002504799440972611,
+    0.0010260216883685419
+   ],
+   "p": 0.45748138427734375,
+   "n_pos": 6,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0035
+  },
+  {
+   "family": "stage 5 secondary",
+   "margin": "grid + local-variance - feasible (PCC, GraphFlow)",
+   "budget": "0.200",
+   "mean": -0.007809050459963784,
+   "ci95_boot": [
+    -0.014464501037217942,
+    -0.002684608686606516
+   ],
+   "ci95_signflip": [
+    -0.014491757643710947,
+    -0.0018140299035408285
+   ],
+   "p": 0.010009765625,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 0.22021484375,
+   "mde80_family": 0.0197
+  }
+ ],
+ "control": [
+  {
+   "family": "stage 5 control",
+   "margin": "control: grid + local-variance - grid (PCC, location-aware)",
+   "budget": "2",
+   "mean": -0.009123612161102503,
+   "ci95_boot": [
+    -0.01786738949305956,
+    -0.0010311445917300555
+   ],
+   "ci95_signflip": [
+    -0.018623985571608236,
+    0.00035343061047530253
+   ],
+   "p": 0.05696868896484375,
+   "n_pos": 4,
+   "n": 22,
+   "p_holm": 0.1139373779296875,
+   "mde80_family": 0.0188
+  },
+  {
+   "family": "stage 5 control",
+   "margin": "control: grid + local-variance - grid (PCC, location-aware)",
+   "budget": "4",
+   "mean": 0.008723449267226452,
+   "ci95_boot": [
+    -0.007258794089786529,
+    0.023146251283226556
+   ],
+   "ci95_signflip": [
+    -0.009136534353539708,
+    0.02482528103049133
+   ],
+   "p": 0.3089141845703125,
+   "n_pos": 15,
+   "n": 22,
+   "p_holm": 0.3089141845703125,
+   "mde80_family": 0.0333
+  },
+  {
+   "family": "stage 5 control",
+   "margin": "control: grid + local-variance - grid (PCC, location-aware)",
+   "budget": "8",
+   "mean": 0.03737796187581745,
+   "ci95_boot": [
+    0.018599973207905015,
+    0.05330438688438496
+   ],
+   "ci95_signflip": [
+    0.016747567607956853,
+    0.05695285016738226
+   ],
+   "p": 0.00286865234375,
+   "n_pos": 18,
+   "n": 22,
+   "p_holm": 0.00860595703125,
+   "mde80_family": 0.0412
+  }
+ ],
+ "descriptive": [
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.005",
+   "mean": 0.003405070024332696,
+   "ci95_boot": [
+    -0.04374291890616356,
+    0.05660464653750837
+   ],
+   "ci95_signflip": [
+    -0.05004703496937895,
+    0.06179822076971595
+   ],
+   "p": 0.8971023559570312,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.1211
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.005",
+   "mean": -0.081703863228449,
+   "ci95_boot": [
+    -0.1230406001260424,
+    -0.040305249357413545
+   ],
+   "ci95_signflip": [
+    -0.12905981658296084,
+    -0.03670174726282598
+   ],
+   "p": 0.001190185546875,
+   "n_pos": 4,
+   "n": 22,
+   "p_holm": 0.028564453125,
+   "mde80_family": 0.1149
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.005",
+   "mean": 0.04314437060673085,
+   "ci95_boot": [
+    0.012640493452687444,
+    0.07744778929824077
+   ],
+   "ci95_signflip": [
+    0.009358476084669337,
+    0.08155981036503424
+   ],
+   "p": 0.01538848876953125,
+   "n_pos": 15,
+   "n": 22,
+   "p_holm": 0.26160430908203125,
+   "mde80_family": 0.0815
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.005",
+   "mean": -0.12908151631150078,
+   "ci95_boot": [
+    -0.21139571391873271,
+    -0.06136686128770476
+   ],
+   "ci95_signflip": [
+    -0.21931896666356748,
+    -0.052303505671706184
+   ],
+   "p": 0.00011444091796875,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.0034332275390625,
+   "mde80_family": 0.292
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.010",
+   "mean": -0.010243671695433774,
+   "ci95_boot": [
+    -0.05514195244370379,
+    0.03694179968461316
+   ],
+   "ci95_signflip": [
+    -0.058743534453337104,
+    0.04281300692223479
+   ],
+   "p": 0.6963577270507812,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.1109
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.010",
+   "mean": -0.062319915839130206,
+   "ci95_boot": [
+    -0.07688821435577331,
+    -0.04772542874801545
+   ],
+   "ci95_signflip": [
+    -0.07875845753376451,
+    -0.045901218014559306
+   ],
+   "p": 7.62939453125e-06,
+   "n_pos": 1,
+   "n": 22,
+   "p_holm": 0.00025177001953125,
+   "mde80_family": 0.0434
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.010",
+   "mean": 0.06527178617137473,
+   "ci95_boot": [
+    0.0330183357608593,
+    0.09907283696787642
+   ],
+   "ci95_signflip": [
+    0.02868905620262365,
+    0.10345397049134733
+   ],
+   "p": 0.00185394287109375,
+   "n_pos": 18,
+   "n": 22,
+   "p_holm": 0.0424652099609375,
+   "mde80_family": 0.0956
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.010",
+   "mean": -0.016762238366008247,
+   "ci95_boot": [
+    -0.06559004483806863,
+    0.02379442354789478
+   ],
+   "ci95_signflip": [
+    -0.06906261096003202,
+    0.03044809905564568
+   ],
+   "p": 0.4821319580078125,
+   "n_pos": 11,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.1522
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.020",
+   "mean": 0.020268088917009177,
+   "ci95_boot": [
+    -0.030312823619036835,
+    0.07264982855603982
+   ],
+   "ci95_signflip": [
+    -0.03573173140979741,
+    0.07969045427407634
+   ],
+   "p": 0.4643096923828125,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.1304
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.020",
+   "mean": -0.03184990197996858,
+   "ci95_boot": [
+    -0.04349203419063567,
+    -0.01888356885656396
+   ],
+   "ci95_signflip": [
+    -0.04470355299839342,
+    -0.017598079987508407
+   ],
+   "p": 0.00078582763671875,
+   "n_pos": 5,
+   "n": 22,
+   "p_holm": 0.01964569091796875,
+   "mde80_family": 0.0309
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.020",
+   "mean": 0.03457165574679295,
+   "ci95_boot": [
+    0.015049394604992423,
+    0.057012366720666646
+   ],
+   "ci95_signflip": [
+    0.012072755534819894,
+    0.05920113973734875
+   ],
+   "p": 0.0048828125,
+   "n_pos": 15,
+   "n": 22,
+   "p_holm": 0.0927734375,
+   "mde80_family": 0.0529
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.020",
+   "mean": -0.05979382391795816,
+   "ci95_boot": [
+    -0.10734392934336846,
+    -0.018866922028018363
+   ],
+   "ci95_signflip": [
+    -0.11036429199468004,
+    -0.012886280249525294
+   ],
+   "p": 0.01206207275390625,
+   "n_pos": 4,
+   "n": 22,
+   "p_holm": 0.2171173095703125,
+   "mde80_family": 0.1695
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.050",
+   "mean": 0.046219428445114064,
+   "ci95_boot": [
+    0.005008506269210131,
+    0.09236848980711955
+   ],
+   "ci95_signflip": [
+    -0.0006066224133742461,
+    0.09756427577386048
+   ],
+   "p": 0.05284881591796875,
+   "n_pos": 16,
+   "n": 22,
+   "p_holm": 0.7398834228515625,
+   "mde80_family": 0.0988
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.050",
+   "mean": -0.010540077070494895,
+   "ci95_boot": [
+    -0.018397016458657343,
+    -0.003107480027915458
+   ],
+   "ci95_signflip": [
+    -0.01885174881672011,
+    -0.0017719744842461763
+   ],
+   "p": 0.017425537109375,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 0.27880859375,
+   "mde80_family": 0.0243
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.050",
+   "mean": 0.01731390007650554,
+   "ci95_boot": [
+    0.00896168194006594,
+    0.028519994950756765
+   ],
+   "ci95_signflip": [
+    0.008091533378913744,
+    0.028890039371361143
+   ],
+   "p": 0.00025177001953125,
+   "n_pos": 19,
+   "n": 22,
+   "p_holm": 0.00679779052734375,
+   "mde80_family": 0.0193
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.050",
+   "mean": -0.04106647038344391,
+   "ci95_boot": [
+    -0.057838615051671455,
+    -0.02431699066715567
+   ],
+   "ci95_signflip": [
+    -0.05849232080316358,
+    -0.02143498169033894
+   ],
+   "p": 7.62939453125e-05,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.0023651123046875,
+   "mde80_family": 0.0457
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.100",
+   "mean": 0.061829945741058406,
+   "ci95_boot": [
+    0.02444771792496149,
+    0.10540303679452305
+   ],
+   "ci95_signflip": [
+    0.018773416894081487,
+    0.10920981561568632
+   ],
+   "p": 0.00428009033203125,
+   "n_pos": 18,
+   "n": 22,
+   "p_holm": 0.085601806640625,
+   "mde80_family": 0.0851
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.100",
+   "mean": -0.001529343644333426,
+   "ci95_boot": [
+    -0.006656767165354489,
+    0.004845235746423404
+   ],
+   "ci95_signflip": [
+    -0.007256146702764553,
+    0.005338462971626296
+   ],
+   "p": 0.6788558959960938,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0099
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.100",
+   "mean": 0.005971765028786907,
+   "ci95_boot": [
+    -0.0036490471602345425,
+    0.015510986138541955
+   ],
+   "ci95_signflip": [
+    -0.004345978570356172,
+    0.0170583383892303
+   ],
+   "p": 0.240325927734375,
+   "n_pos": 17,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0277
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.100",
+   "mean": -0.023836206165841443,
+   "ci95_boot": [
+    -0.033193692469069586,
+    -0.01392932629284401
+   ],
+   "ci95_signflip": [
+    -0.034330554604718205,
+    -0.012317247176694022
+   ],
+   "p": 0.00012969970703125,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.00376129150390625,
+   "mde80_family": 0.0246
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible: location-aware - GraphFlow (PCC)",
+   "budget": "0.200",
+   "mean": 0.0715028201342614,
+   "ci95_boot": [
+    0.037636514575107444,
+    0.11098915497865018
+   ],
+   "ci95_signflip": [
+    0.03268269700498043,
+    0.11454559020971194
+   ],
+   "p": 0.0002288818359375,
+   "n_pos": 17,
+   "n": 22,
+   "p_holm": 0.00640869140625,
+   "mde80_family": 0.0777
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "residual - feasible (PCC, GraphFlow)",
+   "budget": "0.200",
+   "mean": 0.0031659706235911867,
+   "ci95_boot": [
+    -0.00015389665191574317,
+    0.0061591079596768
+   ],
+   "ci95_signflip": [
+    -0.0005026301085214919,
+    0.006537187745753039
+   ],
+   "p": 0.08597564697265625,
+   "n_pos": 14,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.008
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "grid + local-variance - feasible: change with imputer (PCC)",
+   "budget": "0.200",
+   "mean": 0.0010682018762469068,
+   "ci95_boot": [
+    -0.0027858867813065923,
+    0.00666973045431626
+   ],
+   "ci95_signflip": [
+    -0.0032823947407870212,
+    0.006678885264375872
+   ],
+   "p": 0.7680206298828125,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0084
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "feasible - grid + local-variance (MSE, location-aware)",
+   "budget": "0.200",
+   "mean": -0.010949243364589236,
+   "ci95_boot": [
+    -0.0150691494370795,
+    -0.006924649852425673
+   ],
+   "ci95_signflip": [
+    -0.01544539346320996,
+    -0.00625305402649304
+   ],
+   "p": 6.103515625e-05,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.001953125,
+   "mde80_family": 0.0129
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - grid (PCC, GraphFlow)",
+   "budget": "2",
+   "mean": -0.013723823322999368,
+   "ci95_boot": [
+    -0.01960521434723291,
+    -0.008036948849713536
+   ],
+   "ci95_signflip": [
+    -0.019999597641858657,
+    -0.0071858450806959896
+   ],
+   "p": 0.00057220458984375,
+   "n_pos": 3,
+   "n": 22,
+   "p_holm": 0.0148773193359375,
+   "mde80_family": 0.0171
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "2",
+   "mean": 0.0010256382084213916,
+   "ci95_boot": [
+    -0.007474778194423778,
+    0.009082126422072739
+   ],
+   "ci95_signflip": [
+    -0.008211259860607185,
+    0.010128774810951834
+   ],
+   "p": 0.8128128051757812,
+   "n_pos": 13,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0248
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: residual - feasible (PCC, location-aware)",
+   "budget": "2",
+   "mean": -0.003983992994851342,
+   "ci95_boot": [
+    -0.008686185176233336,
+    0.001262373065630885
+   ],
+   "ci95_signflip": [
+    -0.009264560283909911,
+    0.0015869483990735907
+   ],
+   "p": 0.14377593994140625,
+   "n_pos": 7,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0124
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - grid (PCC, GraphFlow)",
+   "budget": "4",
+   "mean": -0.010127562660815416,
+   "ci95_boot": [
+    -0.016329257917732033,
+    -0.004777520495247075
+   ],
+   "ci95_signflip": [
+    -0.016593599868019164,
+    -0.003620030998849579
+   ],
+   "p": 0.0022735595703125,
+   "n_pos": 6,
+   "n": 22,
+   "p_holm": 0.0477447509765625,
+   "mde80_family": 0.017
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "4",
+   "mean": 0.03197922705324182,
+   "ci95_boot": [
+    0.007607674407307386,
+    0.05139961177521496
+   ],
+   "ci95_signflip": [
+    0.0055248799050822105,
+    0.0541976249174229
+   ],
+   "p": 0.02269744873046875,
+   "n_pos": 18,
+   "n": 22,
+   "p_holm": 0.34046173095703125,
+   "mde80_family": 0.0758
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: residual - feasible (PCC, location-aware)",
+   "budget": "4",
+   "mean": -0.006846225517089627,
+   "ci95_boot": [
+    -0.014299812553420117,
+    5.971453649682205e-05
+   ],
+   "ci95_signflip": [
+    -0.014780213791078578,
+    0.0011385412376830766
+   ],
+   "p": 0.08855438232421875,
+   "n_pos": 9,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0223
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - grid (PCC, GraphFlow)",
+   "budget": "8",
+   "mean": -0.003443881392559975,
+   "ci95_boot": [
+    -0.008556417133466976,
+    0.001293910735058663
+   ],
+   "ci95_signflip": [
+    -0.008776061011774933,
+    0.0022022719473948236
+   ],
+   "p": 0.2194671630859375,
+   "n_pos": 12,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0135
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: grid + local-variance - permuted (PCC, location-aware)",
+   "budget": "8",
+   "mean": 0.05975209292691401,
+   "ci95_boot": [
+    0.031046303078649775,
+    0.0866585726092723
+   ],
+   "ci95_signflip": [
+    0.02720621715221557,
+    0.0896428045469399
+   ],
+   "p": 0.0018463134765625,
+   "n_pos": 19,
+   "n": 22,
+   "p_holm": 0.0424652099609375,
+   "mde80_family": 0.0829
+  },
+  {
+   "family": "stage 5 descriptive",
+   "margin": "control: residual - feasible (PCC, location-aware)",
+   "budget": "8",
+   "mean": -0.004563265859039797,
+   "ci95_boot": [
+    -0.01211547890486616,
+    0.0034229659605435
+   ],
+   "ci95_signflip": [
+    -0.013137898844523075,
+    0.004214006155422081
+   ],
+   "p": 0.27679443359375,
+   "n_pos": 10,
+   "n": 22,
+   "p_holm": 1.0,
+   "mde80_family": 0.0197
+  }
+ ],
+ "injected_in_top50": {
+  "2": 5.363636363636363,
+  "4": 20.0,
+  "8": 20.0
+ },
+ "mean_pcc": {
+  "0.005": {
+   "graphflow": {
+    "grid": 0.35456220202654787,
+    "var_greedy": 0.2650574180949107,
+    "mi_greedy": 0.4052227565476673,
+    "oneshot": 0.08629613143487135,
+    "diversity": 0.28479359003285376,
+    "residual": 0.37269534695272205,
+    "residual_perm": 0.3554547288698476,
+    "local_variance": 0.3392182659289306,
+    "local_variance_perm": 0.3564468932243436,
+    "kmeans": 0.4543992101811711,
+    "grid_lv": 0.3550742844721632,
+    "grid_lv_perm": 0.3648683934151592,
+    "hyb_rec": 0.435611801035316
+   },
+   "spatial_gp": {
+    "grid": 0.4139950562408847,
+    "var_greedy": 0.3716159593477004,
+    "mi_greedy": 0.4226914168472234,
+    "oneshot": 0.2106900145361748,
+    "diversity": 0.3754312523070254,
+    "residual": 0.4264220343603584,
+    "residual_perm": 0.4414465922907614,
+    "local_variance": 0.35997440519452506,
+    "local_variance_perm": 0.38144057815570065,
+    "kmeans": 0.4578042802055038,
+    "grid_lv": 0.4016237251032267,
+    "grid_lv_perm": 0.41177259701850183,
+    "hyb_rec": 0.4418087687035117
+   }
+  },
+  "0.010": {
+   "graphflow": {
+    "grid": 0.4456000459838798,
+    "var_greedy": 0.4014688159557394,
+    "mi_greedy": 0.5252007098267292,
+    "oneshot": 0.15624449434830623,
+    "diversity": 0.38651976520171855,
+    "residual": 0.47915369325258655,
+    "residual_perm": 0.46793147328474216,
+    "local_variance": 0.430255771156663,
+    "local_variance_perm": 0.4247665273315888,
+    "kmeans": 0.5414736090917168,
+    "grid_lv": 0.4478448007932995,
+    "grid_lv_perm": 0.4531284539111871,
+    "hyb_rec": 0.5277966874312701
+   },
+   "spatial_gp": {
+    "grid": 0.516365084513166,
+    "var_greedy": 0.4727304160991116,
+    "mi_greedy": 0.5421080677422304,
+    "oneshot": 0.26995919516983713,
+    "diversity": 0.4819971167260888,
+    "residual": 0.5233225984514716,
+    "residual_perm": 0.515085080819436,
+    "local_variance": 0.44113215780173154,
+    "local_variance_perm": 0.44481081504634684,
+    "kmeans": 0.5428606044469345,
+    "grid_lv": 0.5028729152692404,
+    "grid_lv_perm": 0.5012445884998402,
+    "hyb_rec": 0.5318418041611737
+   }
+  },
+  "0.020": {
+   "graphflow": {
+    "grid": 0.547885639873181,
+    "var_greedy": 0.5014872213955626,
+    "mi_greedy": 0.603215080270555,
+    "oneshot": 0.22935815696096495,
+    "diversity": 0.4767176022763669,
+    "residual": 0.5713651782905866,
+    "residual_perm": 0.5604304741442117,
+    "local_variance": 0.4852124524854426,
+    "local_variance_perm": 0.4813673551706934,
+    "kmeans": 0.6002318886404552,
+    "grid_lv": 0.5334649012339636,
+    "grid_lv_perm": 0.5215797003844196,
+    "hyb_rec": 0.6050000993451573
+   },
+   "spatial_gp": {
+    "grid": 0.6084799365908079,
+    "var_greedy": 0.562901657677111,
+    "mi_greedy": 0.6234831691875642,
+    "oneshot": 0.36926938211134863,
+    "diversity": 0.5544791891454532,
+    "residual": 0.6099910525995024,
+    "residual_perm": 0.6007605737361156,
+    "local_variance": 0.49503809355374373,
+    "local_variance_perm": 0.5032677807468517,
+    "kmeans": 0.6177964265039033,
+    "grid_lv": 0.5883046458977659,
+    "grid_lv_perm": 0.5845490018279066,
+    "hyb_rec": 0.6183725649563437
+   }
+  },
+  "0.050": {
+   "graphflow": {
+    "grid": 0.6378280027453834,
+    "var_greedy": 0.5895435818222649,
+    "mi_greedy": 0.6581666868347997,
+    "oneshot": 0.36656310042115176,
+    "diversity": 0.5768859729238979,
+    "residual": 0.6476266097643051,
+    "residual_perm": 0.6416491644560316,
+    "local_variance": 0.5291014686007526,
+    "local_variance_perm": 0.5637897373022397,
+    "kmeans": 0.6542210810885751,
+    "grid_lv": 0.619629334433046,
+    "grid_lv_perm": 0.6210955296162342,
+    "hyb_rec": 0.6619582156886542
+   },
+   "spatial_gp": {
+    "grid": 0.6997696169017625,
+    "var_greedy": 0.663157161236311,
+    "mi_greedy": 0.7043861152799138,
+    "oneshot": 0.5021734902807471,
+    "diversity": 0.6572073365104775,
+    "residual": 0.6999159399484022,
+    "residual_perm": 0.6979851626243292,
+    "local_variance": 0.5455485000982961,
+    "local_variance_perm": 0.6107798270142558,
+    "kmeans": 0.6924689946242246,
+    "grid_lv": 0.6831626629546658,
+    "grid_lv_perm": 0.6904131905496566,
+    "hyb_rec": 0.7002555273613434
+   }
+  },
+  "0.100": {
+   "graphflow": {
+    "grid": 0.6804920609538125,
+    "var_greedy": 0.64030280937299,
+    "mi_greedy": 0.6856824494686501,
+    "oneshot": 0.477398841555213,
+    "diversity": 0.6336257689719633,
+    "residual": 0.682404878372341,
+    "residual_perm": 0.6806931217776565,
+    "local_variance": 0.5739256553290139,
+    "local_variance_perm": 0.6032902605705361,
+    "kmeans": 0.6839737595951011,
+    "grid_lv": 0.6640823126408069,
+    "grid_lv_perm": 0.665562868479675,
+    "hyb_rec": 0.6886435416007891
+   },
+   "spatial_gp": {
+    "grid": 0.7457641677577328,
+    "var_greedy": 0.7227651075370463,
+    "mi_greedy": 0.7440372215853173,
+    "oneshot": 0.5920866761247867,
+    "diversity": 0.7191031271849596,
+    "residual": 0.7424957429703095,
+    "residual_perm": 0.7404616847332158,
+    "local_variance": 0.614617847163085,
+    "local_variance_perm": 0.6696140896713275,
+    "kmeans": 0.7397187288407685,
+    "grid_lv": 0.7318840234106524,
+    "grid_lv_perm": 0.7375167127435415,
+    "hyb_rec": 0.7420040244816989
+   }
+  },
+  "0.200": {
+   "graphflow": {
+    "grid": 0.706064061638124,
+    "var_greedy": 0.6865794189678828,
+    "mi_greedy": 0.706259637831854,
+    "oneshot": 0.5836244223234768,
+    "diversity": 0.6844232145617858,
+    "residual": 0.7070427416895337,
+    "residual_perm": 0.7052721245431428,
+    "local_variance": 0.6108171438088582,
+    "local_variance_perm": 0.6430538222114591,
+    "kmeans": 0.7055502153705064,
+    "grid_lv": 0.6960677206059788,
+    "grid_lv_perm": 0.6984916322125131,
+    "hyb_rec": 0.7089776233180515
+   },
+   "spatial_gp": {
+    "grid": 0.775379591200204,
+    "var_greedy": 0.7626174963842057,
+    "mi_greedy": 0.7720032771754067,
+    "oneshot": 0.6843763166316327,
+    "diversity": 0.7639501439415447,
+    "residual": 0.7728343176893244,
+    "residual_perm": 0.772685500831854,
+    "local_variance": 0.6766965858328117,
+    "local_variance_perm": 0.7174279907090361,
+    "kmeans": 0.7682364908981009,
+    "grid_lv": 0.768638742616487,
+    "grid_lv_perm": 0.7712741348335359,
+    "hyb_rec": 0.7713636504125589
+   }
+  }
+ },
+ "imputer_weights": {
+  "0.005": {
+   "space_share": 0.5568431451602985,
+   "noise_share": 0.5082299624170552
+  },
+  "0.010": {
+   "space_share": 0.5802923225046117,
+   "noise_share": 0.39306270874297583
+  },
+  "0.020": {
+   "space_share": 0.5473923664141268,
+   "noise_share": 0.290940342125292
+  },
+  "0.050": {
+   "space_share": 0.46153802125687365,
+   "noise_share": 0.21529680688966105
+  },
+  "0.100": {
+   "space_share": 0.42377031039252716,
+   "noise_share": 0.2168336630446728
+  },
+  "0.200": {
+   "space_share": 0.42777413090582256,
+   "noise_share": 0.2408824529547008
+  }
+ },
+ "graph": {
+  "prostate:TENX174": {
+   "edges_within_2_pitches": 0.2048843578819233,
+   "random_pairs_within_2_pitches": 0.004652279617012336,
+   "median_edge_pitches": 5.385169765735415,
+   "median_random_pitches": 25.179356624028344
+  },
+  "prostate:TENX40": {
+   "edges_within_2_pitches": 0.2122109158186864,
+   "random_pairs_within_2_pitches": 0.002920554905432032,
+   "median_edge_pitches": 7.849770933688079,
+   "median_random_pitches": 32.34241779502543
+  },
+  "prostate:MEND160": {
+   "edges_within_2_pitches": 0.1552382789890025,
+   "random_pairs_within_2_pitches": 0.0031108243684576414,
+   "median_edge_pitches": 8.912915229593038,
+   "median_random_pitches": 30.55953048381197
+  },
+  "prostate:TENX46": {
+   "edges_within_2_pitches": 0.1771875,
+   "random_pairs_within_2_pitches": 0.003981393487720702,
+   "median_edge_pitches": 10.416726268276598,
+   "median_random_pitches": 26.363652647416163
+  },
+  "prostate:TENX41": {
+   "edges_within_2_pitches": 0.22142768312398955,
+   "random_pairs_within_2_pitches": 0.0049018872265822345,
+   "median_edge_pitches": 6.260157649878533,
+   "median_random_pitches": 24.8196362404301
+  },
+  "prostate:MEND144": {
+   "edges_within_2_pitches": 0.1319730438038188,
+   "random_pairs_within_2_pitches": 0.0033358840092624544,
+   "median_edge_pitches": 11.32106822588176,
+   "median_random_pitches": 30.650542186493276
+  },
+  "kidney:TENX173": {
+   "edges_within_2_pitches": 0.023158589581385114,
+   "random_pairs_within_2_pitches": 0.004491751783195446,
+   "median_edge_pitches": 18.97368826546709,
+   "median_random_pitches": 26.400783125826955
+  },
+  "kidney:TENX71": {
+   "edges_within_2_pitches": 0.07603284243451063,
+   "random_pairs_within_2_pitches": 0.0019853672929491958,
+   "median_edge_pitches": 15.183267872231996,
+   "median_random_pitches": 36.71035316931798
+  },
+  "kidney:INT21": {
+   "edges_within_2_pitches": 0.17717211653757656,
+   "random_pairs_within_2_pitches": 0.0026355402857585804,
+   "median_edge_pitches": 9.583047078646578,
+   "median_random_pitches": 33.62311413643437
+  },
+  "kidney:INT19": {
+   "edges_within_2_pitches": 0.255094798742776,
+   "random_pairs_within_2_pitches": 0.0026705341068213643,
+   "median_edge_pitches": 5.2941116840667055,
+   "median_random_pitches": 33.84134581642372
+  },
+  "lung:TENX171": {
+   "edges_within_2_pitches": 0.13896430367018603,
+   "random_pairs_within_2_pitches": 0.00658362099154535,
+   "median_edge_pitches": 7.6157767383244135,
+   "median_random_pitches": 21.21321004600007
+  },
+  "lung:TENX170": {
+   "edges_within_2_pitches": 0.1507411858974359,
+   "random_pairs_within_2_pitches": 0.006763381690845423,
+   "median_edge_pitches": 7.280127241980064,
+   "median_random_pitches": 21.400984322374374
+  },
+  "lung:TENX163": {
+   "edges_within_2_pitches": 0.15499234089959615,
+   "random_pairs_within_2_pitches": 0.004501710650047018,
+   "median_edge_pitches": 8.602353370229338,
+   "median_random_pitches": 25.079956062759837
+  },
+  "lung:TENX72": {
+   "edges_within_2_pitches": 0.10473742196107234,
+   "random_pairs_within_2_pitches": 0.0017102565384807722,
+   "median_edge_pitches": 12.593946599511678,
+   "median_random_pitches": 39.17342378265671
+  },
+  "lung:TENX62": {
+   "edges_within_2_pitches": 0.1636875935546359,
+   "random_pairs_within_2_pitches": 0.003585950276823358,
+   "median_edge_pitches": 8.669089547837135,
+   "median_random_pitches": 29.75939299229833
+  },
+  "lung:MISC20": {
+   "edges_within_2_pitches": 0.09678317783038574,
+   "random_pairs_within_2_pitches": 0.003631216457513267,
+   "median_edge_pitches": 14.979237763156432,
+   "median_random_pitches": 30.927594385648312
+  },
+  "colon:TENX156": {
+   "edges_within_2_pitches": 0.20835115940788912,
+   "random_pairs_within_2_pitches": 0.005387666895113081,
+   "median_edge_pitches": 5.09902905218804,
+   "median_random_pitches": 23.34528024106087
+  },
+  "colon:TENX155": {
+   "edges_within_2_pitches": 0.1976696479855584,
+   "random_pairs_within_2_pitches": 0.005262420713528223,
+   "median_edge_pitches": 5.385177557829356,
+   "median_random_pitches": 23.853721923235966
+  },
+  "colon:TENX70": {
+   "edges_within_2_pitches": 0.16132720967288405,
+   "random_pairs_within_2_pitches": 0.0012351482177861343,
+   "median_edge_pitches": 8.93355753877591,
+   "median_random_pitches": 46.25084976585523
+  },
+  "colon:TENX92": {
+   "edges_within_2_pitches": 0.19520401471301074,
+   "random_pairs_within_2_pitches": 0.0020753216748596033,
+   "median_edge_pitches": 6.566079524885881,
+   "median_random_pitches": 37.825077449299826
+  },
+  "colon:MISC47": {
+   "edges_within_2_pitches": 0.14883385429189708,
+   "random_pairs_within_2_pitches": 0.0029856120504703466,
+   "median_edge_pitches": 10.99999513247529,
+   "median_random_pitches": 33.05999516402695
+  },
+  "colon:ZEN48": {
+   "edges_within_2_pitches": 0.13588618534769312,
+   "random_pairs_within_2_pitches": 0.005397239854539634,
+   "median_edge_pitches": 9.852009280124788,
+   "median_random_pitches": 23.713701322690717
+  }
+ },
+ "gate": {
+  "prostate:TENX174": {
+   "max_abs_diff": 9.589394744935476e-08,
+   "where": "0.200 var_greedy"
+  },
+  "prostate:TENX40": {
+   "max_abs_diff": 8.478491519969822e-08,
+   "where": "0.200 hyb_rec"
+  },
+  "prostate:MEND160": {
+   "max_abs_diff": 3.6994375895993414e-08,
+   "where": "0.200 residual"
+  },
+  "prostate:TENX46": {
+   "max_abs_diff": 4.303161871277439e-08,
+   "where": "0.100 residual"
+  },
+  "prostate:TENX41": {
+   "max_abs_diff": 1.0037823128250523e-07,
+   "where": "0.200 grid"
+  },
+  "prostate:MEND144": {
+   "max_abs_diff": 1.607624822153042e-08,
+   "where": "0.200 residual"
+  },
+  "kidney:TENX173": {
+   "max_abs_diff": 3.015711946829924e-08,
+   "where": "0.200 residual"
+  },
+  "kidney:TENX71": {
+   "max_abs_diff": 4.5427983041967934e-08,
+   "where": "0.200 hyb_rec"
+  },
+  "kidney:INT21": {
+   "max_abs_diff": 9.633322417545997e-08,
+   "where": "0.200 mi_greedy"
+  },
+  "kidney:INT19": {
+   "max_abs_diff": 8.482415925215037e-08,
+   "where": "0.100 hyb_rec"
+  },
+  "lung:TENX171": {
+   "max_abs_diff": 1.740110893155844e-07,
+   "where": "0.200 residual"
+  },
+  "lung:TENX170": {
+   "max_abs_diff": 2.8064510271263998e-08,
+   "where": "0.020 grid"
+  },
+  "lung:TENX163": {
+   "max_abs_diff": 1.0676676964749277e-07,
+   "where": "0.200 residual_perm"
+  },
+  "lung:TENX72": {
+   "max_abs_diff": 7.585982175761785e-08,
+   "where": "0.200 hyb_rec"
+  },
+  "lung:TENX62": {
+   "max_abs_diff": 1.6774457867185788e-07,
+   "where": "0.200 residual"
+  },
+  "lung:MISC20": {
+   "max_abs_diff": 1.0318379994878057e-07,
+   "where": "0.200 residual_perm"
+  },
+  "colon:TENX156": {
+   "max_abs_diff": 2.737370333183442e-08,
+   "where": "0.010 var_greedy"
+  },
+  "colon:TENX155": {
+   "max_abs_diff": 3.4198956222475374e-08,
+   "where": "0.100 residual"
+  },
+  "colon:TENX70": {
+   "max_abs_diff": 7.880853902797469e-08,
+   "where": "0.200 residual"
+  },
+  "colon:TENX92": {
+   "max_abs_diff": 1.595067815607365e-07,
+   "where": "0.200 residual_perm"
+  },
+  "colon:MISC47": {
+   "max_abs_diff": 2.0341751494346028e-07,
+   "where": "0.200 hyb_rec"
+  },
+  "colon:ZEN48": {
+   "max_abs_diff": 4.009093090839855e-08,
+   "where": "0.020 oneshot"
+  }
+ }
+}
