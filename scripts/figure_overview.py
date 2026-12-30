@@ -57,7 +57,7 @@ def main():
         sc = ax.scatter(gx[sel], gy[sel], c=np.arange(len(sel)), cmap="viridis", s=6,
                         edgecolors="white", linewidths=0.4, zorder=3)
         ax.set_title(title, fontsize=7.5, pad=2)
-        ax.set_xlabel(f"ROI recall {rc:.2f}", fontsize=7.5, labelpad=1)
+        ax.set_xlabel(f"recall {rc:.2f}", fontsize=7.5, labelpad=1)
         ax.set_xticks([]); ax.set_yticks([])
         ax.set_xlim(-0.5, R_SIDE - 0.5); ax.set_ylim(-0.5, R_SIDE - 0.5)
         for sp in ax.spines.values():

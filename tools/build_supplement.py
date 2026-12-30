@@ -11,12 +11,13 @@ name and the commit identifiers removed. It is written only if every check passe
 Run from the repository root:  python tools/build_supplement.py
 """
 import io, json, re, subprocess, sys, tempfile, zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "paper" / "tmlr_supplementary.zip"
 TOP = "supplementary/"
-INCLUDE = ["src/stare/**/*.py", "scripts/*.py", "results/**/*.json", "registered_plans/stage*.md",
+INCLUDE = ["src/stare/**/*.py", "scripts/*.py", "tests/test_equations.py", "results/**/*.json", "registered_plans/stage*.md",
            "sofisher_native_run/*", "sofisher_resume_patch/*.py", "figures/sofisher_native_curve.pdf",
            "pyproject.toml", "requirements.txt"]
 FORBIDDEN = [r"ayush", r"\bdeo\b", r"abhijeet", r"southern california", r"\busc\b", r"laptop-", r"github\.com/",
@@ -25,7 +26,7 @@ HASH = re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]
 ANALYSES = ["stage1_analysis.py", "stage2_analysis.py", "stage2_comparator_inference.py", "stage3_analysis.py",
             "stage4_analysis.py", "stage5_analysis.py"]
 TABLES = ["tables_stage1.py", "tables_stage2.py", "tables_stage3.py", "tables_stage4.py", "tables_stage5.py", "posthoc_robustness.py",
-          "posthoc_estimand.py", "posthoc_stage4.py", "claims_ledger.py", "figure_overview.py"]
+          "posthoc_estimand.py", "posthoc_stage4.py", "claims_ledger.py", "figure_overview.py", "figure_policy_step.py", "figure_results.py"]
 
 README = """# Supplementary material
 
@@ -38,6 +39,7 @@ Selection for Spatial Transcriptomics".
 |---|---|
 | `src/stare/` | Simulator, imputers, policies, metrics, and study-level statistics |
 | `scripts/` | Experiments, registered analyses, and the scripts that write every table and figure |
+| `tests/test_equations.py` | The paper's formulas programmed directly from their definitions and compared with the package |
 | `results/` | Every result reported in the paper (`earlier_slide_set/`: the seven-slide pilot used in Appendices A and C) |
 | `registered_plans/` | Verbatim copies of the five registered analysis plans; its README gives when each plan and its results were committed and maps the plans' names to the paper's terms |
 | `sofisher_native_run/`, `sofisher_resume_patch/` | TensorBoard logs of the native SOFisher run and the resume patch used for it |
@@ -170,6 +172,12 @@ def run(pkg, script):
     return None if r.returncode == 0 else f"{script} failed: {r.stderr[-600:]}"
 
 
+def run_all(pkg, scripts):
+    """Run scripts that do not read each other's output, four at a time; returns the errors."""
+    with ThreadPoolExecutor(4) as ex:
+        return [e for e in ex.map(lambda s: run(pkg, s), scripts) if e]
+
+
 def reproduce(blob):
     with tempfile.TemporaryDirectory() as d:
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
@@ -184,14 +192,13 @@ def reproduce(blob):
         before = {f: json.loads((pkg / "results" / f).read_text(encoding="utf-8"))
                   for f in ("stage1_summary.json", "stage2_summary.json", "stage2_comparator_inference.json",
                             "stage3_summary.json", "stage4_summary.json", "stage5_summary.json")}
-        for s in ANALYSES:
-            if (err := run(pkg, s)):
-                return [err]
+        if (errs := run_all(pkg, ANALYSES)):
+            return errs
         bad = [f for f, v in before.items() if json.loads((pkg / "results" / f).read_text(encoding="utf-8")) != v]
         print(f"    analyses: {len(before) - len(bad)}/{len(before)} summaries reproduce")
-        for s in TABLES:
-            if (err := run(pkg, s)):
-                return [err]
+        # figure_results.py reads a file that posthoc_stage4.py writes, so it runs last; the others are independent
+        if (errs := run_all(pkg, [s for s in TABLES if s != "figure_results.py"]) or run_all(pkg, ["figure_results.py"])):
+            return errs
         n = 0
         for f in sorted((pkg / "paper" / "generated").glob("*.tex")):
             n += 1

@@ -39,140 +39,125 @@
 \maketitle
 
 \begin{abstract}
-Spatial transcriptomics is costly, so many studies profile only selected regions of a section, and recent methods
-choose each next region from expression already measured. We ask whether, within a slide, this feedback improves
-selection over a fixed design matched to the objective. We built a retrospective simulator from 22 human HEST-1k
-slides (18 studies, four tissues), registered five analysis stages in timestamped commits before running them, and
-drew inference at the study level. Each feedback policy was compared
-with a non-adaptive design chosen on held-out studies and with itself fed uninformative values. \textbf{RQ1:} for
-whole-section reconstruction, a policy targeting the imputer's error was significantly below the fixed design at
-small budgets (by 0.092 Pearson correlation at 0.5\%), also on a common held-out set; a version of its selection rule
-that ignores measured values trailed by similar amounts, so the gap reflects the rule rather than the feedback.
-Under a second, location-aware imputer, no feedback policy beat the fixed design either.
-\textbf{RQ2:} for capturing heterogeneous regions, the registered policy did not detectably beat a fixed design;
-with settings chosen on other studies it beat the registered fixed designs by 0.016 to 0.049 recall at 2--10\%, but
-not detectably a diversity sampler, the strongest fixed design we evaluated. \textbf{RQ3:} spending the last half or
-fifth of the budget on feedback after a fixed design never beat that design, a null with 80\% power for gains of
-0.02 correlation and 0.03 recall at 2--10\%. \textbf{RQ4} (exploratory): batches of five neither eroded nor
-established a detection advantage, and with 300\,$\mu$m tiles no feedback policy beat the fixed design, a looser
-null. Within simulated budgets, two imputers, and computational endpoints, no feedback policy we tested detectably
-beat the strongest fixed design for either objective. Positive controls showed that the protocol can detect a
-reconstruction gain, but on real slides only a strong one. Adaptive acquisition methods should be benchmarked against the strongest objective-matched fixed
-designs, against themselves without informative feedback, and with settings chosen on held-out data.
+Where genes are active inside a tissue shapes how organs work and how diseases progress. Spatial transcriptomics measures this, but
+covering a whole tissue section is expensive, so laboratories often measure only part of it. Someone must therefore decide where
+to measure. A natural idea is to decide step by step, letting each measurement guide the next, and recent methods do
+so. Waiting for each result takes time, however, and it is unclear whether this feedback finds better places than a
+plan fixed in advance. We tested this on 22 human tissue slides from 18 studies in which every location had already
+been measured, so that any choice could be replayed and scored. We built policies that choose the next location from the
+values measured so far, and compared each with a fixed plan selected on other studies and with a copy of itself whose
+measured values were scrambled or removed. Three results stand out. First, for predicting gene activity in the unmeasured
+tissue, no feedback policy detectably beat the fixed plan under either of two prediction models, and under the first the main policy was significantly worse at the smallest budgets. Second, for finding
+the most variable tissue, feedback helped once its settings were tuned on other studies, finding 2 to 5 percentage
+points more of it than the standard fixed plans at budgets of 2 to 10\%, but not detectably more than a fixed plan that
+spreads measurements over different-looking tissue. Third, adding feedback after a good fixed start brought no
+detectable gain. Laboratories can therefore begin with a well-chosen fixed plan, and developers of adaptive
+methods should show that their methods beat such plans, and beat themselves without feedback.
 \end{abstract}
 
 \section{Introduction}
 
-Spatial transcriptomics measures gene expression without dissociating tissue, so expression can be read in its
-histological context~\citep{stahl2016visualization,rao2021exploring,moses2022museum}. Whole-transcriptome assays
-remain costly, and region-of-interest platforms such as GeoMx DSP~\citep{merritt2020geomx} profile only selected
-regions of a section. Expression elsewhere can be predicted from the co-registered hematoxylin and eosin (H\&E)
-image~\citep{xie2023bleep,jaume2024hest}. Which regions are measured therefore determines both how well the
-unmeasured tissue can be reconstructed and whether distinct tissue compartments are measured at all.
+Every cell in a tissue carries nearly the same genes, but which genes are active depends on where the cell sits.
+Spatial transcriptomics measures this activity, called gene expression, without taking the tissue apart, so it can be read
+together with the tissue's structure~\citep{stahl2016visualization,rao2021exploring,moses2022museum}. It is also costly.
+Measuring all genes across many sections is beyond most budgets, and some platforms are designed to measure only selected regions
+of a section~\citep{merritt2020geomx}. The rest can be estimated from the stained microscope image that accompanies
+the section~\citep{xie2023bleep,jaume2024hest}, but the estimate depends on which regions were measured, and a tissue
+compartment that no measurement touches may be missed altogether.
 
-Choosing regions is an experimental-design problem. Recent methods solve it sequentially:
-SOFisher~\citep{li2026sofisher} uses reinforcement learning to move fields of view toward regions enriched for a
-target signal, and SCR$^2$-ST~\citep{zhu2026scr2st} learns where to sample spots to build training sets for
-expression prediction, whereas S2-omics~\citep{yuan2025s2omics} selects regions from histology alone, before any
-measurement. Sequential selection is attractive for the reason active learning is~\citep{settles2009active}: each
-measurement can inform the next. It also has a cost, because the experimenter must wait for each measurement before
-choosing the next region, a turnaround that a design fixed in advance avoids. Whether feedback repays that cost is
-therefore a practical question.
+Choosing the regions is thus part of the experiment, and there are two ways to do it. A \emph{fixed design} picks all regions in
+advance, for example on an even grid. A \emph{feedback policy} picks them one after another and uses each
+measured value to choose the next. Recent methods take the second route:
+SOFisher~\citep{li2026sofisher} learns to move toward regions rich in a target signal, and
+SCR$^2$-ST~\citep{zhu2026scr2st} learns where to sample when building training data. Feedback has an obvious appeal,
+because each measurement can inform the next, and an obvious cost, because the laboratory must wait for one result before
+choosing the next region. The question matters to the experimentalist who has to spend a limited budget, and to the
+developer who has to show that an adaptive method is worth its delay.
 
-Existing evaluations do not answer it. Adaptive methods are usually compared with random sampling, and a recent
-benchmark of active spot selection for training expression predictors found inconsistent gains even over random
-sampling at small budgets~\citep{zhu2026benchmarking}. Beating random selection, moreover, does not show that
-feedback helps, because a policy can win through its selection rule alone, for example by spreading regions evenly,
-which a fixed design can also do. We are not aware of an evaluation that compares feedback-driven region selection
-within a slide against fixed designs matched to the objective, whose selections do not depend on measured values,
-while removing the measured feedback itself.
+Current evidence does not settle it. Adaptive methods are usually compared with random selection, and a recent
+benchmark found inconsistent gains even over that~\citep{zhu2026benchmarking}. Beating random selection would not
+be enough either. A policy may win only because its rule spreads regions well, which a fixed design can also do without
+waiting for any result. To credit the feedback, one must compare the policy with a strong fixed design and with
+itself deprived of the measured values. We are not aware of an evaluation of region selection within a slide that does
+both.
 
-The answer may also depend on the goal. For reconstructing a Gaussian-process field with a known kernel, posterior
-variance does not depend on the observed values, so a design fixed before any measurement is as good as a
-sequential one; when the model's parameters are uncertain, sequential designs can do
-better~\citep{krause2008near,rainforth2024modern}. Imputers learned from images are not Gaussian processes with
-known kernels, so for reconstruction the question is empirical. Finding regions defined by their expression is
-closer to active search, in which each choice exploits the labels already observed~\citep{garnett2012bayesian}, so
-feedback has a clearer route to helping. We therefore study both objectives.
+The answer may also depend on the goal. When the goal is to predict the unmeasured tissue, theory gives a reason for
+doubt: in a standard statistical model of a spatial field, the uncertainty that remains depends on where one measures and not
+on the values found, so a plan made in advance can be as good as a sequential
+one~\citep{krause2008near,rainforth2024modern}. When the goal is to find unusual tissue, each value is a clue to where more of it lies, so feedback has a clearer
+route to helping~\citep{garnett2012bayesian}. We therefore study both goals.
 
-Separating the value of feedback from the value of a good selection rule takes four safeguards, and we built an
-evaluation around them. The baseline must be a fixed design that could be chosen before the target slide is
-profiled, because choosing the best design on the evaluation data biases the
-comparison~\citep{varma2006bias,cawley2010over}; we choose it on held-out studies. Results must generalise across
-studies~\citep{bernau2014cross}, with slides from one study treated as dependent~\citep{field2007bootstrapping}; we
-draw inference at the study level. The contribution of feedback must be isolated; we give each policy
-uninformative values while leaving its selection rule intact, in the spirit of permutation tests for learning
-algorithms~\citep{ojala2010permutation}. Null results must be interpretable~\citep{altman1995absence}; we run positive
-controls and report minimum detectable effects. We applied this protocol to 22 slides from 18 studies in a
-retrospective simulator, in which every region has been measured so that any selection can be scored, and registered
-each of five analysis stages before running it.
-
-We asked four questions. \textbf{RQ1}: does conditioning region selection on measured expression improve
-whole-section reconstruction over a feasible fixed design? \textbf{RQ2}: does it improve the capture of molecularly
-heterogeneous regions? \textbf{RQ3}: does feedback add to a strong fixed design when it allocates only the remainder
-of the budget? \textbf{RQ4}, an exploratory stress test: does a detection advantage persist when measurements
-arrive in batches?
-
-Our contributions are (i) an evaluation protocol and reproducible simulator for region selection, with feasible,
-objective-matched baselines, feedback ablations, and study-level inference; (ii) registered negative and null
-results for reconstruction, under two imputers, and a qualified positive result for detection, with positive controls and
-minimum detectable effects (every primary margin is in Appendix~\ref{app:ledger}); and (iii) evidence that the
-selection rule accounted for more of the differences than the feedback did, which implies that adaptive methods
-should be compared with strong fixed designs and with themselves deprived of informative feedback.
+We replayed region selection on 22 human tissue slides from 18 studies in which every region had already been measured,
+so any sequence of choices could be scored against the truth. We built one feedback policy for each goal, compared
+it with a fixed design chosen without looking at the target slide, and reran it with its measured values scrambled or
+replaced by a constant. The comparisons were committed to the project's version history before each of five rounds of
+experiments, and planted signals tested whether the evaluation could detect a benefit at all. We ask four questions:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{RQ1.} Does feedback improve the prediction of gene expression in the unmeasured part of a slide?
+\item \textbf{RQ2.} Does feedback help find the regions where expression varies most?
+\item \textbf{RQ3.} Does feedback help when it is added after a strong fixed design?
+\item \textbf{RQ4.} Does any benefit survive when several regions are measured at once? (exploratory)
+\end{itemize}
+Section~\ref{sec:related} explains why existing work leaves these questions open, Section~\ref{sec:methods} describes the
+evaluation, Section~\ref{sec:results} reports and discusses the results, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related work}
 \label{sec:related}
 
-\paragraph{Expression from histology.} Expression has been predicted from H\&E by contrastive
-retrieval~\citep{xie2023bleep}, flow matching over spatial neighbourhoods~\citep{huang2025stflow},
-diffusion~\citep{zhu2025stem}, and autoregressive generation~\citep{genar2025}, and benchmarked on
-HEST-1k~\citep{jaume2024hest}. These methods take the measured regions as given. We hold the predictor fixed and
-vary only the regions it receives.
+Much recent work asks how to predict gene expression from a tissue image, by retrieving similar
+tissue~\citep{xie2023bleep} or by generating expression with flow, diffusion, or autoregressive
+models~\citep{huang2025stflow,zhu2025stem,genar2025}, and shared benchmarks now compare such
+predictors~\citep{jaume2024hest}. These studies take the measured regions as given. Yet a predictor can only
+be as good as the measurements that inform it, so we turn the question around: we hold the predictor fixed and vary the
+regions it receives.
 
-\paragraph{Choosing what to measure.} Pool-based active learning selects queries by uncertainty~\citep{lewis1994sequential},
-expected error reduction~\citep{roy2001toward}, or coverage of the input space~\citep{sener2018active}. Sensor
-placement offers the matching non-adaptive designs: variance- and mutual-information-greedy selection, which are
-near-optimal for Gaussian-process reconstruction~\citep{krause2008near}. Adaptive submodularity extends such
-guarantees to greedy policies that condition on observations~\citep{golovin2011adaptive}, and active search
-addresses the related goal of collecting positives~\citep{garnett2012bayesian}. Batch acquisition chooses a batch without its members'
-labels~\citep{kirsch2019batchbald}. Active feature acquisition casts measurement as a
-sequential policy~\citep{yin2020afa}, and adaptive cluster sampling surveys rare, clustered populations by sampling
-around units that meet a criterion~\citep{thompson1990adaptive}.
+The idea that measurements should be chosen has a long history. Active learning asks for the labels a model is least sure
+about~\citep{lewis1994sequential}, those expected to reduce its error most~\citep{roy2001toward}, or those that cover the
+data well~\citep{sener2018active}. Work on sensor placement showed that good locations can often be fixed before
+any value is seen~\citep{krause2008near}, whereas adaptive submodularity gives guarantees for policies that react to the values~\citep{golovin2011adaptive}, and active search relies on such
+reactions to collect rare positives~\citep{garnett2012bayesian}. Related ideas
+appear when labels arrive in batches~\citep{kirsch2019batchbald}, when each feature of a case is acquired
+one by one~\citep{yin2020afa}, and in ecological surveys of rare, clustered species~\citep{thompson1990adaptive}. Neither feedback nor a fixed plan is therefore better
+in general, so the comparison has to be made for the task at hand, with strong representatives of both.
 
-\paragraph{Evaluating active learning.} Re-evaluations of deep active learning found that reported gains over
-random sampling shrink or become inconsistent when every method is trained and tuned under the same
-protocol~\citep{mittal2019parting,munjal2022towards,luth2023navigating}, and a benchmark on tabular data found that
-most strategies did not significantly beat uniform sampling~\citep{lu2025expanded}. We adopt their remedies, shared
-protocols and tuned baselines, and add two: policies run without their feedback, and comparators and
-settings chosen on held-out studies.
+Such comparisons are easy to get wrong. When active learning for deep networks was re-examined under one shared training
+protocol, many reported gains over random selection shrank or became
+inconsistent~\citep{mittal2019parting,munjal2022towards,luth2023navigating}, and on tabular data most strategies did not
+significantly beat uniform sampling~\citep{lu2025expanded}. The remedy proposed there, one protocol with properly
+tuned baselines, is also ours. We go two steps further, because a fair baseline shows whether a policy wins but
+not why: we rerun each policy without its feedback, and we choose every baseline and tuned setting on studies other
+than the one being scored.
 
-\paragraph{Design in spatial omics.} Gene-panel selectors fix which genes to
-measure~\citep{covert2023persist,reconst2026}. Region selectors range from image-based rankers such as SpatialFinder,
-which score regions from H\&E before any expression is measured~\citep{spatialfinder2026}, and histology-based heterogeneity
-selection~\citep{yuan2025s2omics} to
-sequential reinforcement-learning samplers~\citep{li2026sofisher,zhu2026scr2st}. We reimplement
-these objectives and run SOFisher natively. The closest evaluation, a retrospective
-benchmark of active spot selection on breast and skin cancer cohorts~\citep{zhu2026benchmarking}, found that
-uncertainty- and diversity-based strategies did not consistently beat random sampling at small budgets. It selects spots
-to train a predictor evaluated on held-out patients, not regions within a slide for a fixed imputer, and compares
-strategies with random sampling and each other, not with objective-matched fixed designs or with themselves without
-feedback.
+In spatial biology these precautions are not yet common. Some tools choose which genes to
+measure~\citep{covert2023persist,reconst2026}, and others choose regions from the image alone, before any
+measurement~\citep{spatialfinder2026,yuan2025s2omics}; the latter are fixed designs, and we include one. Sequential
+samplers~\citep{li2026sofisher,zhu2026scr2st} use feedback, but we are not aware of comparisons with fixed designs built for
+the same goal or with the samplers themselves without feedback. The closest evaluation compared ways of choosing spots on breast and skin
+cancer slides and found that they did not consistently beat random sampling at small
+budgets~\citep{zhu2026benchmarking}. It selected spots to train a predictor for new patients, rather than regions
+that inform the rest of the same slide, and used no feedback-free controls. That gap is the one we address.
 
 \section{Methods}
 \label{sec:methods}
 
-\subsection{Acquisition simulator}
+\subsection{Replaying the experiment}
 \label{sec:sim}
-Every experiment runs the loop in Figure~\ref{fig:overview}a. A slide is a set of regions, each with an image
-embedding, spatial coordinates, and measured expression. A policy reveals regions one at a time until a budget, a
-fixed fraction of the slide's regions, is spent; a single imputer then predicts the unmeasured regions, and the
-result is scored. Every policy knows which regions it has revealed, but only a feedback policy also reads their
-measured values, so the question is what those values add. Figure~\ref{fig:overview}b shows the two comparisons
-that answer it: against a fixed design, and against the same policy given uninformative values. The simulator is
-retrospective, as in pool-based active-learning evaluation~\citep{settles2009active}: every region has been
-measured, so any selection can be scored against ground truth. For RQ4, regions are revealed in rounds, and within a
-round the policy can use only measurements available at its start. Budgets range from 0.5\% of regions (9 to 45
-regions depending on slide size, comparable to ROI-based profiling) to 20\%.
+We treat a slide as a set of $N$ small regions. For region $i$ we know from the start its position $s_i$ and its
+appearance in the microscope image, summarised by a vector $x_i$. Its gene expression
+$y_i=(y_{i1},\dots,y_{iG})$ over $G$ genes becomes known only if the region is measured. Because our slides were measured
+completely, we can hide the expression, let a policy choose, and reveal only what it chose. This kind of replay is
+standard in active learning~\citep{settles2009active}.
+
+Figure~\ref{fig:overview}a shows the loop. Let $M_t$ be the set of regions measured after $t$ steps. A policy gives every unmeasured region a score $a_i$ and measures the
+region with the highest score,
+\begin{equation}
+i_{t+1}=\arg\max_{i\notin M_t} a_i ,\qquad M_{t+1}=M_t\cup\{i_{t+1}\},
+\label{eq:loop}
+\end{equation}
+until a budget of $n$ regions is spent. We used budgets of 0.5, 1, 2, 5, 10, and 20\% of the slide; the smallest is 9
+to 45 regions, comparable to what region-based platforms measure. The whole study rests on one distinction: a \emph{fixed
+design} computes $a_i$ from images, positions, and the list $M_t$ only, whereas a \emph{feedback policy} also reads the
+measured values $\{y_j : j\in M_t\}$.
 
 \begin{figure}[t]
 \centering
@@ -180,17 +165,17 @@ regions depending on slide size, comparable to ROI-based profiling) to 20\%.
   box/.style={draw, rounded corners=2pt, align=center, text width=2.45cm, minimum height=0.95cm, inner sep=2.5pt,
               execute at begin node={\hyphenpenalty=10000\relax}},
   arr/.style={-{Stealth[length=4.5pt]}, semithick}]
-\node[box] (slide) {\textbf{Slide}\\H\&E regions and their positions};
+\node[box] (slide) {\textbf{Slide}\\image and positions of all regions};
 \node[box, right=of slide] (policy) {\textbf{Policy}\\chooses the next region};
-\node[box, right=of policy] (measure) {\textbf{Measurement}\\reveals its expression};
-\node[box, right=1.3cm of measure] (imp) {\textbf{Imputer}\\predicts the rest};
-\node[box, right=of imp] (score) {\textbf{Score}\\PCC or ROI recall};
+\node[box, right=of policy] (measure) {\textbf{Measurement}\\reveals its gene expression};
+\node[box, right=1.3cm of measure] (imp) {\textbf{Prediction}\\fills in the unmeasured rest};
+\node[box, right=of imp] (score) {\textbf{Score}\\compares with the truth};
 \draw[arr] (slide) -- (policy);
 \draw[arr] (policy) -- (measure);
 \draw[arr] (measure) -- node[above]{budget} node[below]{spent} (imp);
 \draw[arr] (imp) -- (score);
 \draw[arr] (measure.north) -- ++(0,0.3) -| node[pos=0.25, above]{which regions are measured (every policy)} (policy.north);
-\draw[arr, fbcolor] (measure.south) -- ++(0,-0.3) -| node[pos=0.25, below, align=center]{their measured values (feedback policies only);\\permuted or constant in the feedback ablation} (policy.south);
+\draw[arr, fbcolor] (measure.south) -- ++(0,-0.3) -| node[pos=0.25, below, align=center]{their measured values (feedback policies only);\\scrambled or constant in the control runs} (policy.south);
 \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at ([yshift=6pt]slide.north west) {(a)};
 \end{tikzpicture}
 
@@ -198,457 +183,375 @@ regions depending on slide size, comparable to ROI-based profiling) to 20\%.
 \begin{minipage}[t]{0.94\linewidth}\vspace{0pt}\centering
 \includegraphics{fig_overview_maps.pdf}
 \end{minipage}
-\caption{The acquisition loop and the comparisons that isolate feedback. (a)~A policy chooses regions until the
-budget is spent; one imputer then predicts the rest from the true values, and the result is scored. Only a feedback
-policy reads the measured values (blue); the ablation replaces them and leaves the policy's rule unchanged. (b)~A
-10\% budget on a synthetic positive-control slide ($a_{\mathrm{ROI}}=8$) whose ROIs (shaded) appear in measured expression; colour gives
-acquisition order. The feedback policy explores, then concentrates inside an ROI; with permuted values it keeps
-spreading. Of the control's 8 slides, this one's feedback-minus-permuted margin is closest to the mean ($+0.13$).}
+\caption{How the evaluation works. (a)~A policy chooses regions until the budget is spent. Only a feedback policy
+reads the measured values (blue arrow), so scrambling them shows what they contribute. (b)~Regions chosen on a synthetic
+slide with a 10\% budget; colour gives the order, and red outlines mark the variable tissue to be found, which no policy sees.
+With real values the feedback policy settles in one of these areas; with scrambled (permuted) values the same rule keeps spreading. Of eight such slides, the one with
+the most typical difference is shown.}
 \label{fig:overview}
 \end{figure}
 
-\subsection{Slides and preprocessing}
-We used 22 human HEST-1k slides~\citep{jaume2024hest} from prostate (6), kidney (4), lung (6), and colon (6), of
-which 7 are Visium HD~\citep{oliveira2025visiumhd} and 15 standard Visium~\citep{stahl2016visualization}
-(Appendix~\ref{app:slides}). The tissues are the four used to evaluate the image-based ranker we compare
-against~\citep{spatialfinder2026}. The selection rules were fixed before any result on these
-slides (Appendix~\ref{app:slides}). The slides come from 18 studies, which serve as the independent units of
-inference.
+\subsection{Tissue slides}
+\label{sec:slides}
+We used 22 human slides from the public HEST-1k collection~\citep{jaume2024hest}: prostate (6), kidney (4), lung (6), and
+colon (6), the four tissues on which the image-based fixed design we include was evaluated~\citep{spatialfinder2026}. They come from 18 separate studies. Selection rules were fixed before any result on these slides was seen
+(Appendix~\ref{app:slides}). A region is one measurement spot. On 15 slides, from the Visium
+platform~\citep{stahl2016visualization}, spots are 55\,$\mu$m wide and 100\,$\mu$m apart; on the other 7, from Visium
+HD~\citep{oliveira2025visiumhd}, they are 128\,$\mu$m squares. Slides contain 1{,}766 to 9{,}080 regions.
+The image vector $x_i$ comes from UNI2-h, a neural network trained on pathology images~\citep{chen2024uni} and used
+unchanged. Expression values are log-transformed counts, $\log(1+\text{count})$, of the genes detected in at least 10\% of
+a slide's regions, following the HEST benchmark~\citep{jaume2024hest}.
 
-A region is one native spot, the unit at which HEST provides both expression and an image patch. Visium spots are
-55\,$\mu$m wide on a 100\,$\mu$m pitch. HEST distributes Visium HD data as 128\,$\mu$m square pseudo-spots pooled
-from 16\,$\mu$m bins, the default of its Visium HD reader,\footnote{\url{https://hest.readthedocs.io/en/latest/generated/hest.readers.VisiumHDReader.html}}
-so an HD region covers about seven times the area of a Visium spot. Slides contain 1{,}766 to 9{,}080 regions. Each region's image input is the HEST
-224\,px patch at 0.5\,$\mu$m/px~\citep{jaume2024hest}, embedded with UNI2-h, a later release of the pathology
-foundation model UNI~\citep{chen2024uni},\footnote{\url{https://huggingface.co/MahmoodLab/UNI2-h}} used frozen.
-Following the HEST benchmark, expression is log1p-transformed and genes detected in fewer than 10\% of regions are
-removed~\citep{jaume2024hest}.
+\subsection{Two goals and how they are scored}
+\label{sec:goals}
+\emph{Reconstruction} asks how well the unmeasured regions can be predicted. For each of the 50 genes that vary most across the
+slide (the set $H$), we correlate predicted values $\hat y_{ig}$ with true values $y_{ig}$ over the test regions $E$,
+and average:
+\begin{equation}
+\text{accuracy}=\frac{1}{50}\sum_{g\in H}\operatorname{corr}_{i\in E}\left(\hat y_{ig},\,y_{ig}\right).
+\label{eq:pcc}
+\end{equation}
+This is the HEST benchmark's score, the Pearson correlation (PCC in the tables). At first $E$ was all regions
+the policy had not measured. Because $E$ then differs between policies, we later repeated the comparison on a random 20\% of
+each slide that no policy could choose, the \emph{common test regions} (``common evaluation set'' in the appendix tables).
 
-\subsection{Objectives}
-\emph{Reconstruction} (RQ1, RQ3): a fixed imputer predicts the unprofiled regions, scored by the per-gene Pearson
-correlation over those regions averaged over the 50 most variable genes (PCC), the HEST benchmark
-target~\citep{jaume2024hest}. \emph{Detection} (RQ2--RQ4): regions of interest (ROIs) are the 20\% of regions with
-the highest local molecular heterogeneity, which we define as the variance of top-50-gene expression across each
-region's 8 nearest spatial neighbours. The definition is ours, motivated by the goal of S2-omics, which selects
-regions from histology to capture molecular heterogeneity~\citep{yuan2025s2omics}. The ROI fraction equals the
-largest budget, so a perfect policy could capture every ROI. We score recall, the fraction of ROIs profiled;
-an oracle that profiles regions in order of true heterogeneity bounds it from above.
-Gene sets and ROIs are computed from ground truth and used only for scoring.
+\emph{Detection} asks how many of the most variable places are found. Tissue in which neighbouring
+regions differ strongly is of interest because different cell types may meet there, and an image-based
+selection tool pursues a similar aim~\citep{yuan2025s2omics}. Our definition measures how variable the surroundings of a region are by the variance of expression over its 8
+nearest neighbours $B_8(i)$, averaged over the same genes, and calls the top 20\% of regions the targets $T$:
+\begin{equation}
+h_i=\frac{1}{50}\sum_{g\in H}\operatorname{var}_{j\in B_8(i)}\left(y_{jg}\right),\qquad
+T=\{\text{the 20\% of regions with the largest } h_i\},\qquad
+\text{recall}=\frac{|M_n\cap T|}{|T|}.
+\label{eq:recall}
+\end{equation}
+Recall is the share of targets that were measured. Tables call the targets regions of interest (ROIs). The genes $H$ and targets $T$ are computed from the true data, used
+only for scoring, and never shown to a policy.
 
-\subsection{Imputer}
-Within a comparison, one imputer serves every policy, so differences between policies reflect selection alone. Stages
-1 to 4 use a \emph{graph imputer}. It maps image principal
-components through random Fourier features~\citep{rahimi2007random}, fits a ridge regression to the profiled
-regions, and propagates the resulting predictions over a fixed 8-nearest-neighbour graph in image and spatial
-features while holding profiled regions at their measured values, as in harmonic label
-propagation~\citep{zhu2003semi}. It is inspired by predictors such as
-STFlow~\citep{huang2025stflow} but cheap enough to refit after every measurement. Its predictions depend on the
-measured values. Its uncertainty, one minus the graph influence that reaches a region from profiled nodes, depends
-only on which regions are profiled. Because the graph is built from 64 image components and two coordinates, it links
-mainly regions that look alike: 16\% of its edges join regions within two pitches of each other (0.4\% of random pairs
-do), and the median edge spans about 9 pitches.
+\subsection{Predicting the unmeasured tissue}
+\label{sec:imputers}
+Within a comparison, every policy is scored with the same prediction model, called the imputer, so differences in accuracy come from the choice of
+regions. We used two imputers, because a conclusion about feedback should not depend on how the gaps are filled.
 
-Stage 5 uses a \emph{location-aware imputer}, a Gaussian process for each gene~\citep{rasmussen2006gaussian} whose
-kernel mixes the same image features with a Mat\'ern kernel on physical distance, so a measurement also informs the
-tissue beside it. Predictions are averaged over a fixed grid of mixing weights, lengthscales, and noise levels,
-weighted by marginal likelihood, so no setting is tuned (Appendix~\ref{app:repro}). A $k$-nearest-neighbour imputer and a regression-kriging
-imputer~\citep{hengl2007regression} were evaluated on an earlier slide set (Appendix~\ref{app:imputers}).
-Hyperparameters of the imputer and policies were fixed before the registered analysis in which each was first
-used and were not tuned on its outcomes, except in the registered stage-4 tuning of local-variance
-(Section~\ref{sec:s4methods}); those of the graph imputer were set during development on one prostate slide
-(Appendix~\ref{app:repro}).
+The \emph{graph imputer} assumes that regions that look alike have similar expression. It first predicts
+every region from its image by ridge regression, giving $\hat y^{(0)}_i$, with $\hat y^{(0)}_i=y_i$ where the region was
+measured. It then links each region to the 8 most similar ones and lets the predictions of linked regions
+even out, while measured regions keep their true values:
+\begin{equation}
+\hat y^{(k)}_i=\begin{cases} y_i, & i\in M_n,\\[2pt]
+\tfrac12\,\hat y^{(k-1)}_i+\tfrac12\sum_j A_{ij}\,\hat y^{(k-1)}_j, & \text{otherwise,}\end{cases}
+\qquad k=1,\dots,20,
+\label{eq:graph}
+\end{equation}
+where $A_{ij}$ is one over the number of links of region $i$ if $i$ and $j$ are linked, and zero otherwise. This is a form of label
+propagation~\citep{zhu2003semi}, inspired by neighbourhood-based predictors~\citep{huang2025stflow} but fast enough to
+rerun after every measurement. Similarity here is mostly similarity of appearance: only 16\% of links join
+regions within two spot distances of each other.
 
-\subsection{Policies}
-A \emph{fixed design} is one whose selections do not depend on measured expression; a \emph{feedback policy} is one
-whose selections do.
+The same idea measures how well a region is covered. Set $c^{(0)}_i=1$ for measured regions and 0 elsewhere, and
+apply Eq.~(\ref{eq:graph}) to $c$, keeping measured regions at 1. The result says how strongly measured regions reach region $i$, and
+\begin{equation}
+u_i=1-c^{(20)}_i
+\label{eq:unc}
+\end{equation}
+is its \emph{uncertainty}. It depends on which regions were measured but not on the values found.
 
-\emph{Non-adaptive designs}, fixed designs computed from images and coordinates alone. Random; farthest-point selection in space (grid), a greedy $k$-centre
-cover~\citep{gonzalez1985clustering}; $k$-means~\citep{lloyd1982least} on image embeddings, taking the region
-nearest each centroid; a one-shot ranker after SpatialFinder~\citep{spatialfinder2026}, which scores regions once
-from image embeddings by rare-cluster membership and distance to the cluster centroid, a simplification of its
-diversity score without the cell classifier or pathologist labelling (``one-shot'' below); and variance- and
-mutual-information (MI)-greedy placement~\citep{krause2008near} with an RBF kernel on image and coordinate
-features and a median-heuristic lengthscale~\citep{garreau2017large}. Grid, $k$-means, and MI-greedy are the
-\emph{coverage designs} of the stage-1 analyses.
+The \emph{location-aware imputer} also lets a measurement inform the tissue beside it. It is a Gaussian process, a
+model that predicts a region from a weighted combination of the measured ones~\citep{rasmussen2006gaussian}, with weights derived from the similarity
+\begin{equation}
+k(i,j)=(1-w)\,k_{\text{image}}(x_i,x_j)+w\,k_{\text{distance}}\!\left(\lVert s_i-s_j\rVert\right),\qquad 0\le w\le 1 .
+\label{eq:gp}
+\end{equation}
+The balance $w$, the range of the distance term, and the noise level are not tuned. Predictions are averaged over a fixed grid of values, weighted by how well
+each explains the measured regions (Appendix~\ref{app:repro}).
 
-\emph{Sequential fixed designs.} Error-reduction~\citep{roy2001toward} picks the region whose 15 nearest
-unprofiled neighbours in the imputer's feature space carry the most uncertainty, and maximum-uncertainty picks the
-most uncertain region~\citep{lewis1994sequential}. Because the imputer's uncertainty does not depend on measured
-values, both are fixed designs computed one region at a time; for error-reduction we confirmed that permuted values
-leave its selections unchanged.
+\subsection{Two policies that use feedback}
+\label{sec:policies}
+We built one policy for each goal. Figure~\ref{fig:step} follows one step of each.
 
-\emph{Feedback policies.} The \emph{residual} policy keeps the error-reduction form but replaces the
-uncertainty with an estimate of the imputer's actual error. It computes the leave-one-out residual of the image
-ridge model at each profiled region from the hat matrix~\citep{hastie2009elements}, averages it over each unprofiled
-region's 10 nearest profiled neighbours, and multiplies by one minus the graph influence. The
-\emph{local-variance} policy, our detection policy, scores a candidate by the kernel-weighted variance of measured
-expression around it plus 0.5 times its distance to the nearest profiled region, an exploitation term for
-heterogeneity balanced by an exploration term as in active search~\citep{garnett2012bayesian}. While no region has
-been measured, it selects the region nearest the slide centroid.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_policy_step.pdf}
+\caption{How feedback chooses the next region: one actual step of each policy on the slide of
+Figure~\ref{fig:overview}b, with 20 of 40 regions measured (dots). Darker is higher; red outlines mark the variable tissue, hidden
+from both policies; the star is the region chosen next. Top: the local-variance policy adds how much nearby measurements differ to how far away they
+are, Eq.~(\ref{eq:lv}). Here it leaves the area it has explored for the other one. Bottom: the residual policy multiplies the prediction error at similar measured
+regions by the uncertainty and sums over similar regions, Eq.~(\ref{eq:res}). Similarity is
+by appearance, so these maps are not smooth.}
+\label{fig:step}
+\end{figure}
 
-\emph{Competitor objectives.} A diversity sampler applies farthest-point selection in joint image and spatial
-features, the coverage criterion of core-set active learning~\citep{sener2018active}. It approximates the coverage
-and diversity terms of the SCR$^2$-ST reward~\citep{zhu2026scr2st} and was registered as a competitor, not as a
-candidate for the feasible design below. An adaptive ROI-seeking sampler follows the reward of
-SOFisher~\citep{li2026sofisher}. Both reimplement stated objectives, not the authors' trained models.
+The \emph{local-variance policy} searches for variable tissue. Around a candidate region $i$ it asks how much the
+values measured nearby differ from one another, counting close measurements more:
+\begin{equation}
+v_i=\frac1G\sum_{g=1}^{G}\sum_{j\in M_t} w_{ij}\left(y_{jg}-\bar y_{ig}\right)^2,\quad
+\bar y_{ig}=\sum_{j\in M_t}w_{ij}\,y_{jg},\quad
+w_{ij}=\frac{\exp\!\left(-\lVert s_i-s_j\rVert^2/2\ell^2\right)}{\sum_{j'\in M_t}\exp\!\left(-\lVert s_i-s_{j'}\rVert^2/2\ell^2\right)} .
+\label{eq:var}
+\end{equation}
+Following only $v_i$ would keep the policy where it already is, so it also values distance from what has been
+measured, $d_i=\min_{j\in M_t}\lVert s_i-s_j\rVert$. The score balances the two, as in active
+search~\citep{garnett2012bayesian}:
+\begin{equation}
+a_i=z(v_i)+\beta\,z(d_i),
+\label{eq:lv}
+\end{equation}
+where $z(\cdot)$ subtracts the mean and divides by the standard deviation over all unmeasured regions, which puts the two
+terms on one scale. We registered $\beta=0.5$ and a width $\ell$ of one tenth of the slide's diagonal. The first region is the one nearest the
+centre.
 
-\emph{Hybrids} (RQ3). A hybrid takes its first $\lceil fn\rceil$ regions, for a budget of $n$ regions and
-$f\in\{0.5,0.8\}$ (the 50\% and 80\% hybrids), from a non-adaptive \emph{base design} and the rest from a feedback
-policy: the residual policy for reconstruction and local-variance for detection. The base design is the same for
-every slide at each budget and objective: $k$-means at 0.5--1\% and MI-greedy at 2--20\% for reconstruction, and
-variance-greedy at 2--10\% and the one-shot ranker at 20\% for detection, chosen from stage-2 results as described
-under Comparators. This mirrors the space-filling start of adaptive global optimisation~\citep{jones1998efficient}.
-Because the base designs select in a fixed order, a hybrid differs from its base design only in the last $1-f$ of the
-budget.
+The \emph{residual policy} aims at better predictions by sampling where the image model has been wrong. For each measured region $j$
+it predicts expression from the image using all the \emph{other} measured regions, and records the mean squared error $r_j$ over
+genes (Appendix~\ref{app:repro}). An unmeasured region is expected to be hard to predict if the measured regions most similar to
+it, $S_{10}(i)$, were hard and if few measurements reach it, so its expected error is
+\begin{equation}
+e_i=u_i\cdot\frac1{10}\sum_{j\in S_{10}(i)} r_j ,\qquad\quad a_i=\sum_{j\in Q_{15}(i)} e_j .
+\label{eq:res}
+\end{equation}
+Measuring a region also helps the regions that resemble it, so the score adds up the expected error over the 15 most
+similar unmeasured regions $Q_{15}(i)$, with $i$ among them.
 
-\subsection{Feedback ablations}
+To ask whether feedback helps a good start (RQ3), we also built \emph{hybrids}. A hybrid spends the first 50\% or
+80\% of its budget on a strong fixed design and the rest on the residual policy for reconstruction, or on the local-variance policy for
+detection. It differs from that design only in the last part of the budget. A \emph{grid hybrid}, half
+even grid and half local-variance, was added for reconstruction with the location-aware imputer.
+
+\subsection{Designs that ignore the values}
+\label{sec:fixed}
+A feedback policy should be judged against the best that can be done without feedback, so we included designs built on
+different ideas. An even \emph{grid} covers the slide by always taking the region farthest from those already chosen~\citep{gonzalez1985clustering}. A \emph{$k$-means}
+design groups the image vectors into as many clusters as the budget allows and takes one typical region from each~\citep{lloyd1982least}. Two
+designs from sensor placement choose the regions that are most uncertain (\emph{variance-greedy}) or most informative about the
+rest (\emph{MI-greedy}, for mutual information) under a Gaussian process~\citep{krause2008near}. A \emph{one-shot} ranking favours tissue of
+unusual appearance~\citep{spatialfinder2026}. A \emph{diversity
+sampler}, modelled on part of the SCR$^2$-ST objective~\citep{zhu2026scr2st}, spreads regions over both position and appearance; it was
+registered as a competitor. Finally, \emph{error-reduction} is the residual policy with its error term removed, $a_i=\sum_{j\in Q_{15}(i)}u_j$.
+Since $u_j$ ignores the measured values, this is a fixed design that shares the residual policy's rule. Appendix~\ref{app:repro} gives every
+formula.
+
+\subsection{Separating the feedback from the rule}
 \label{sec:ablations}
-Each feedback policy and hybrid was also run with uninformative feedback while its selection rule was
-left unchanged. Under \emph{permuted} feedback, profiling a region reveals the expression of a randomly chosen
-other region, so the residual policy's leave-one-out model, for example, is fitted to permuted values. Under
-\emph{constant} feedback, every region appears to have the slide's mean expression. The imputer and the scores
-always use the true values. A policy that gains from feedback should outperform its own permuted version, the logic
-of permutation tests for whether a learner exploits real structure~\citep{ojala2010permutation}.
-Constant feedback cannot mislead, but its effect depends on the rule. Local-variance keeps its exploration term and
-becomes a coverage rule, so its constant version isolates what the values add. For the residual policy all candidates
-tie and are taken in index order, so its constant version is an arbitrary placement rather than a control (checked post
-hoc).
+If a feedback policy does well, its rule may deserve the credit rather than the values it read. We therefore reran each policy with the rule unchanged and the
+values spoiled. When region $j$ is measured, the policy is shown
+\begin{equation}
+\tilde y_j=y_{\rho(j)}\quad\text{(permuted values)}\qquad\text{or}\qquad
+\tilde y_j=\tfrac1N\textstyle\sum_{i=1}^{N} y_i\quad\text{(constant values)},
+\label{eq:ablation}
+\end{equation}
+where $\rho$ is a random reordering of the regions, so that a \emph{permuted} value belongs to some other place on the slide, and a \emph{constant} value is the slide's average everywhere. Predictions and scores always use the true values. If feedback matters, the policy
+should beat its own spoiled version, which is the logic of a permutation test~\citep{ojala2010permutation}. Permuted
+values can mislead a policy, whereas constant values cannot: with them, the local-variance policy simply spreads out. For the
+residual policy constant values make all scores equal, so only its permuted version is informative.
 
-\subsection{Comparators}
-The primary stage-2 comparator is a \emph{feasible} design chosen without the target slide. For each held-out
-study, the non-adaptive design (grid, $k$-means, variance-greedy, MI-greedy, or one-shot) with the best mean score
-on the other 17 studies at that budget and objective is applied to the held-out slides, a leave-one-study-out
-form of cross-study validation~\citep{bernau2014cross}. The \emph{hindsight benchmark}, the best non-adaptive design
-for each slide chosen after seeing that slide's result, is reported only for reference, since selecting on the evaluation
-data inflates the comparator~\citep{varma2006bias,cawley2010over}. Stage 3 compared each hybrid with its base
-design, the design chosen as feasible for most held-out studies at that budget and objective. These were
-chosen on stage-2 results from the same slides, which favours the baseline.
+\subsection{Choosing a fair fixed design}
+\label{sec:feasible}
+Reporting the fixed design that turns out best on a slide would be unfair to feedback, because nobody could have known it
+beforehand~\citep{varma2006bias,cawley2010over}. For each study $c$ we therefore took the design with the best average score on all slides from the
+\emph{other} studies,
+\begin{equation}
+D^{*}(c)=\arg\max_{D\in\mathcal D}\ \operatorname*{mean}_{\text{slides not from }c}\ \text{score}(D),
+\label{eq:feasible}
+\end{equation}
+separately for each goal and budget, where $\mathcal D$ contains grid, $k$-means, variance-greedy, MI-greedy, and one-shot. We call it the \emph{feasible design}, because a laboratory could have chosen it
+before measuring anything. For reconstruction it was $k$-means at budgets up to 1\% and mostly MI-greedy above; for detection, mostly variance-greedy, and one-shot at 20\%. Tuned policy settings were chosen in the same way.
 
 \subsection{Statistical analysis and registration}
-Each margin is a per-slide difference between two policies. We report its mean with a 95\% percentile bootstrap
-interval~\citep{efron1993introduction} that resamples whole studies~\citep{field2007bootstrapping} (5{,}000
-resamples), and an exact two-sided sign-flip test over the $2^{18}$ study-level sign
-patterns~\citep{winkler2014permutation}. Both target the mean margin over slides, which weights a study by its slides;
-equal study weights changed no Holm decision (post hoc; Appendix~\ref{app:robust}). Because resampling as few as 18 clusters can give intervals that are too
-narrow~\citep{cameron2008bootstrap}, we also report, post hoc, intervals obtained by inverting the sign-flip test
-(Appendix~\ref{app:robust}). Intervals are not adjusted for multiplicity; $p_H$ denotes $p$-values
-adjusted by Holm's procedure within a registered family~\citep{holm1979simple}. To make null results
-interpretable~\citep{altman1995absence}, we report the minimum detectable effect~\citep{bloom1995minimum}: the
-smallest true mean margin detected with 80\% power~\citep{cohen1988statistical}, estimated by simulation that
-resamples studies around the observed dispersion~\citep{arnold2011simulation}. For a family of $m$ margins we
-compute it at $\alpha=0.05/m$ (MDE$_H$), a conservative bound for the Holm decision. An MDE measures power and does not
-establish equivalence.
+\label{sec:stats}
+Slides from one study are likely to resemble each other, so the study, not the slide, is the independent unit~\citep{field2007bootstrapping,bernau2014cross}. For two policies, let $\Delta_l$ be the
+difference between their scores on slide $l$ and $S_c$ the sum of these differences over the slides of study $c$. If
+neither policy were better, each $S_c$ would be as likely to be positive as negative. We therefore flip
+the signs of the 18 study sums in all $2^{18}$ ways and count how often the total is at least as large as the one
+observed~\citep{winkler2014permutation}:
+\begin{equation}
+p=2^{-18}\ \#\Big\{\sigma\in\{-1,1\}^{18}:\ \Big|\sum_{c}\sigma_c S_c\Big|\ \ge\ \Big|\sum_{c}S_c\Big|\Big\}.
+\label{eq:signflip}
+\end{equation}
+We report the mean difference with a 95\% interval obtained by resampling whole studies~\citep{efron1993introduction}, and $p$-values
+adjusted for the number of comparisons made together (Holm's method~\citep{holm1979simple}, $p_H$ in the tables). An unclear
+result can mean either no effect or too little data, so we also computed the smallest true difference the test would detect
+80\% of the time~\citep{bloom1995minimum}.
 
-The sign-flip test assumes exchangeable study margins, which holds only approximately for the feasible
-comparator, whose choice for each study uses the other 17. We therefore also report, post hoc, a bootstrap that
-repeats the choice in every replicate~\citep{varma2006bias} and MI-greedy as a fixed comparator
-(Appendix~\ref{app:sensitivity}).
+The study ran in five stages (Table~\ref{tab:stages}). The comparisons and decision rules of each
+stage were committed to the project's version history before its experiments ran, after the results of the previous stage were known~\citep{nosek2018preregistration}.\footnote{Verbatim copies of
+the five plans are in the supplementary material (\texttt{registered\_plans/}), with commit times and a map
+from the names they use to those in this paper.} A benefit counts only if a registered primary comparison
+is positive with adjusted $p<0.05$. We label results that were registered as secondary, or found after the fact (post hoc),
+as such; Appendix~\ref{app:ledger} lists all 99 primary comparisons.
 
-Analyses were registered in the project's version-controlled repository in five
-stages~\citep{nosek2018preregistration}, each before its experiments and after the previous stage's results were
-known.\footnote{Verbatim copies of the five plans are in the supplementary material
-(\texttt{registered\_plans/}). Its README lists when each plan and the results it governs were committed, and maps
-the names the plans use to the paper's terms; the plans call RQ4 Q3.} Each stage closed a gap the previous one left
-open. Stage 1 compared error-reduction (for reconstruction) and local-variance (for detection) with hindsight
-benchmarks, including batched acquisition and contiguous blocks of 7 regions (Appendix~\ref{app:stage1}); but a
-hindsight benchmark cannot be deployed, and error-reduction is a fixed
-design. Stage 2 therefore introduced the feasible design, the residual policy, and the feedback ablations. The
-residual policy stayed below the feasible design, so stage 3 added feedback to a strong design (the hybrids). Stage 4
-addressed remaining weaknesses of scoring, controls, unit, and tuning (Section~\ref{sec:s4methods}), and stage 5 the
-dependence on the imputer and the missing reconstruction control (Section~\ref{sec:s5methods}). In every stage a benefit was to be claimed only for a positive
-primary margin with $p_H<0.05$; Appendix~\ref{app:ledger} gives the families and every primary margin. Results are
-labelled confirmatory (registered primary), secondary (registered), descriptive, or post hoc.
+\begin{table}[t]
+\centering
+\caption{The five registered stages. Each answered a question the previous one left open.}
+\label{tab:stages}
+\fittable{\small\begin{tabular}{cll}
+\toprule
+Stage & Question & What was new \\
+\midrule
+1 & Do sequential rules beat the best fixed design in hindsight? & error-reduction and local-variance; batches of regions \\
+2 & Does feedback beat a design that could be chosen in advance? & feasible design, residual policy, permuted and constant values \\
+3 & Does feedback add to a strong fixed design? & hybrids \\
+4 & Do the conclusions depend on scoring, tuning, or region size? & common test regions, tuned settings, 300\,$\mu$m tiles \\
+5 & Do they depend on the prediction model? & location-aware imputer, grid hybrid, new planted signals \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
-\subsection{Positive controls}
-A null result is informative only if the protocol could have registered an effect. In synthetic slides of
-$20\times20$ regions with spatially clustered structure that the image cannot predict (8 slides per setting, 10\%
-budget, $k$-NN imputer), we varied the correlation length of the hidden structure and the amplitude
-$a_{\mathrm{ROI}}$ with which ROIs appear in measured expression. Synthetic margins are taken over the hindsight
-benchmark of the simple designs: the better of grid and $k$-means on each slide, and for detection also random. On
-the 22 real slides we injected 20 genes carrying three spatial hotspots of radius 5\% of the slide diagonal, in the
-manner of simulated spatially variable genes~\citep{svensson2018spatialde}, with standard deviation equal to a
-spike amplitude $a_{\mathrm{spike}}\in\{0,1,2\}$ times the median of the slide's top-50 genes. Only measured values reveal the hotspots. The success criterion, set in advance, was that the residual policy beats the feasible design with an interval excluding zero at $a_{\mathrm{spike}}=2$.
+\section{Results and discussion}
+\label{sec:results}
 
-\subsection{Stage-4 protocol}
-\label{sec:s4methods}
-Stage 4 had four parts. \emph{Common evaluation set}: a fixed random 20\% of each
-slide's regions was withheld from selection, and every policy was scored on it by PCC and mean squared error (MSE)
-over the top-50 genes; budgets count all regions. \emph{Tiles}: spots were pooled into 300\,$\mu$m squares with at
-least three spots (mean expression and embedding), budgets were 12, 24, and 48 tiles, the ROIs were the 20\% of
-tiles with the highest within-tile variance of the top-50 genes, and policies ran one tile at a time or in 2 or 4
-rounds, with 20\% of tiles withheld for reconstruction. \emph{Tuning}: under the stage-2 protocol, local-variance
-was run with exploration weight $\{0.25, 0.5, 1, 2\}$ and kernel width $\{0.05, 0.1, 0.2\}$ of the slide diagonal,
-and for each held-out study the setting with the best mean recall on the other studies was applied, as for the
-feasible design. \emph{Headroom}: on four slides, a greedy selection using the true
-expression gave an optimistic reference for the attainable gain (Appendix~\ref{app:stage4}).
+\subsection{Can the evaluation detect a benefit of feedback?}
+\label{sec:controls}
+A finding of ``no benefit'' means little if the evaluation could not have seen one. We therefore planted signals that
+only the measured values reveal, so that feedback had something to find, and varied their strength.
 
-\subsection{Stage-5 protocol}
-\label{sec:s5methods}
-Under the graph imputer a measurement says little about the tissue beside it, so feedback about where expression
-varies may have had no route to a better reconstruction. Stage 5 therefore scored policies with the location-aware
-imputer on the stage-4 common evaluation set. Policies that consult an imputer still consulted the graph imputer, so
-only the scoring changed. We added a \emph{grid hybrid}, which spends half its budget on the grid design and half on
-local-variance at its registered settings. With constant feedback it continues the grid, so its margin over the grid
-measures what the values add. We chose it because it gained on synthetic development slides.
+For detection the evaluation works as intended. On synthetic slides the local-variance policy did worse than simple fixed designs
+when the signal was absent ($-0.045$ recall) and better once it was strong, by $0.052$ (95\% interval $0.033$ to $0.071$)
+and $0.101$ at the two highest strengths, on all 8 slides each time (Figure~\ref{fig:controls}b).
 
-Two controls asked whether a gain could be detected. In 24 new synthetic slides, expression inside two discs varied
-over 1 or 1.5 region pitches with amplitude $a_{\mathrm{hid}}$, unpredictably from the image; success required the grid
-hybrid to beat the best fixed design on each slide at $a_{\mathrm{hid}}=3$ and not at 0. On the real slides, 20 genes with
-such variation were injected at $a_{\mathrm{inj}}\in\{2,4,8\}$ times the reference standard deviation of the spiked
-control; success required the hybrid to beat the grid at any amplitude with $p_H<0.05$ (Appendix~\ref{app:stage5}).
-
-\section{Results}
-
-\subsection{Positive controls}
-In synthetic slides in which ROIs appear in measured expression with amplitude $a_{\mathrm{ROI}}$
-(Figure~\ref{fig:overview}b shows one), the local-variance policy's recall margin over the benchmark rose from $-0.045$ at $a_{\mathrm{ROI}}=0$ to $+0.052$
-(95\% CI $+0.033$ to $+0.071$) at $a_{\mathrm{ROI}}=4$ and $+0.101$ at $a_{\mathrm{ROI}}=8$,
-positive on all 8 slides at both (Figure~\ref{fig:controls}b). For reconstruction the first synthetic setting
-gave no such contrast: even an oracle that orders regions by true local difficulty
-stayed below the benchmark at every correlation length (Figure~\ref{fig:controls}a). The simulator can therefore
-register a detection effect of feedback, whereas this setting shows only that the benchmark is hard to beat.
-
-The spiked control on the real slides was to succeed if the residual policy beat the feasible design at
-$a_{\mathrm{spike}}=2$. All 20 injected genes entered the evaluation set on every slide, yet the policy stayed below the
-design, by $0.021$ ($0.012$ to $0.030$) PCC at 5\% and $0.011$ ($0.004$ to $0.019$) at 10\%, close to its deficits
-without injection (Figure~\ref{fig:main}c, Appendix~\ref{app:spike}). This control thus failed, leaving open whether
-feedback could not help or the protocol could not show it.
-
-The stage-5 controls separate these explanations. On the synthetic slides, the grid hybrid scored with the
-location-aware imputer beat the best fixed design at $a_{\mathrm{hid}}=3$ by $0.081$ ($0.067$ to $0.094$) and $0.043$
-($0.036$ to $0.049$) PCC for the two correlation lengths, on all 24 slides, and not at $a_{\mathrm{hid}}=0$ ($-0.005$).
-The same selections scored with the graph imputer lost at every amplitude (Figure~\ref{fig:controls}c). On the real
-slides the hybrid beat the grid by $0.037$ PCC at $a_{\mathrm{inj}}=8$ ($p_H=0.009$), but not at 4 ($+0.009$,
-$p_H=0.309$) or 2 ($-0.009$; Appendix~\ref{app:stage5}). Both controls met their criteria: the protocol can detect a
-reconstruction gain from feedback, but on real slides only a strong one, and only under the location-aware imputer.
+For reconstruction the first attempts failed. On synthetic slides even an oracle that knew which regions were hard to predict did
+not beat the fixed designs (Figure~\ref{fig:controls}a), and on real slides with planted hotspots the residual policy
+stayed below the feasible design (Appendix~\ref{app:spike}). Either feedback cannot help reconstruction or
+these tests could not show it. The graph imputer suggested an explanation: it passes little of a measurement on to the tissue
+beside it, so knowing where expression varies has little effect on the prediction. With the location-aware imputer, the grid hybrid
+did beat the best fixed design on all 24 new synthetic slides at the highest strength, by $0.081$ ($0.067$ to
+$0.094$) and $0.043$ ($0.036$ to $0.049$) in correlation for two sizes of hidden structure. The same choices
+of regions lost under the graph imputer (Figure~\ref{fig:controls}c). On real slides with planted signals, it gained $0.037$ over the grid at the
+highest strength (adjusted $p=0.009$) but nothing detectable at the two lower ones (Appendix~\ref{app:stage5}).
+The evaluation can therefore detect a benefit for both goals, but on real slides a reconstruction benefit would have to be strong.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_controls.pdf}
-\caption{Synthetic controls (10\% budget, mean and 95\% bootstrap CI over 8 slides per point in a and b, 24 in c).
-(a) Reconstruction margin over the hindsight benchmark versus the correlation length of the hidden structure, for the
-oracle ordering by true local difficulty and for error-reduction. (b) Detection-recall margin over the benchmark versus
-ROI amplitude. (c) Stage 5: grid hybrid minus the best fixed design versus the amplitude of variation the image cannot
-predict, by imputer and correlation length.}
+\caption{Can a benefit be detected? Policy minus fixed design on synthetic slides with planted signals, at a 10\% budget (mean and 95\%
+interval; 8 slides per point in a and b, 24 in c). Above zero, the policy wins. (a)~The first reconstruction test showed no gain even for an oracle. (b)~For detection, feedback wins
+once the signal is strong. (c)~For reconstruction, feedback wins only if the imputer uses location; length is the size of the hidden structure in regions.
+Fixed designs are the best on each slide.}
 \label{fig:controls}
 \end{figure}
 
-\subsection{RQ1: Reconstruction}
-RQ1 asks whether steering selection toward regions where the imputer errs improves reconstruction over the feasible
-design. The residual policy fell below the feasible design at every budget, by $0.092$ PCC at 0.5\% narrowing to
-$0.002$ at 20\%, significantly at 0.5, 1, 5, and 10\% ($p_H\le0.010$; Figure~\ref{fig:main}a, Appendix
-Tables~\ref{tab:q1abs} and~\ref{tab:q1}). Bootstrap intervals that repeat the comparator's selection in each
-replicate excluded zero at every budget (post hoc; Appendix~\ref{app:sensitivity}), and the local-variance policy,
-built for detection, was further below (secondary). For reconstruction, the feasible design was the better choice at
-every budget we tested.
+\subsection{RQ1: Does feedback improve reconstruction?}
+\label{sec:rq1}
+The residual policy was built for this goal: it sees exact measurements and samples where the image model errs. It nevertheless
+predicted the rest of the slide less well than the feasible design at every budget, by $0.092$ in correlation at a 0.5\% budget, shrinking
+to $0.002$ at 20\%, and significantly at 0.5, 1, 5, and 10\% (adjusted $p\le0.010$; Figure~\ref{fig:recon}b, Tables~\ref{tab:q1abs} and~\ref{tab:q1}). The deficit remained when all policies were scored on the same withheld
+regions, where it was $0.082$, $0.062$, and $0.032$ at 0.5 to 2\% (adjusted $p\le0.012$; Table~\ref{tab:s4}).
 
-Two comparisons locate the source of this deficit. With informative rather than permuted values, the residual
-policy gained $0.031$, $0.039$, and $0.030$ PCC at 0.5--2\% (secondary; $p_H$ 0.056, 0.002, 0.014;
-Appendix~\ref{app:secondary}), with no difference at 10--20\%, so the values carried information. Error-reduction,
-which shares the residual policy's rule but uses the value-independent uncertainty, trailed the feasible design by
-similar amounts ($0.107$, $0.067$, and $0.024$ at 0.5--2\%; post hoc). Feedback therefore moved the policy toward the
-feasible design, but the deficit came mainly from the selection rule the two policies share, so RQ3 adds feedback to a strong design.
+Two comparisons show where the deficit comes from. The values did help: with real rather than permuted values the policy
+gained $0.030$ to $0.039$ at 0.5 to 2\% (secondary; adjusted $p=0.056$, $0.002$, and $0.014$), although on the common regions this gain
+shrank to $0.011$ to $0.017$ and was no longer significant. But error-reduction, which follows the same rule without reading any value, trailed
+the feasible design by similar amounts ($0.107$, $0.067$, and $0.024$; post hoc). Most of the loss therefore
+came from the rule that the two share, and feedback only recovered part of it.
+
+This could still be a property of the graph imputer, so we scored the policies again with the location-aware
+one. That imputer was about as accurate at budgets up to 2\% and tended to be more accurate above (Figure~\ref{fig:recon}a). Under it the
+deficit of the residual policy was smaller, $0.031$ at 0.5\% and at most $0.013$ beyond, and no longer significant (Table~\ref{tab:s5}), but it did not turn into a gain. The
+grid hybrid, which had won on synthetic slides, fell below the feasible design at every budget, significantly at all but 1\%
+(Figure~\ref{fig:recon}c), and real values changed its score by no more than $0.010$ compared with permuted ones. No registered
+primary comparison showed a significant gain under either imputer.
+
+For reconstruction, then, where one measures mattered, but the measured values did not lead to better places. This agrees with
+the theory of sensor placement, in which uncertainty depends on locations alone~\citep{krause2008near}. The planted signals show
+that the outcome could have been different: feedback pays when expression varies strongly in ways the image does not reveal. In these slides
+such variation appears to be too weak, or our policies did not find it. A better policy is not ruled out; on four
+slides, a search that was allowed to see the true expression beat the best fixed design by $0.026$ to $0.166$, although part of that
+gap is optimism (Appendix~\ref{app:stage4}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_stage2.pdf}
-\caption{Stage-2 margins over 22 slides, mean and unadjusted 95\% CI resampling studies. (a) Reconstruction margin
-over the feasible design. (b) Detection-recall margin of the local-variance policy over its permuted-feedback
-version, the feasible design, and the diversity sampler. (c) Spiked control: residual policy minus feasible design
-by spike amplitude.}
-\label{fig:main}
+\includegraphics[width=\textwidth]{fig_reconstruction.pdf}
+\caption{Reconstruction on 22 slides. (a)~Accuracy, Eq.~(\ref{eq:pcc}), on the common test regions for the feasible design and the residual policy,
+under both imputers. (b)~Residual policy minus feasible design, in three registered analyses. (c)~Hybrids minus fixed design:
+the design they start from for the 50\% and 80\% hybrids, the feasible design for the grid hybrid. Below zero, the fixed design wins. Bars are
+95\% intervals resampling studies.}
+\label{fig:recon}
 \end{figure}
 
-\subsection{RQ2: Detection}
-RQ2 asks whether feedback helps capture the heterogeneous ROIs. We first compared the local-variance policy with
-its own permuted version, which keeps the selection rule but removes the information in the values. Informative
-feedback raised recall by $0.005$, $0.017$, $0.029$, and $0.063$ at 2, 5, 10, and 20\% (Figure~\ref{fig:main}b,
-Appendix Table~\ref{tab:q2}), but no margin survived adjustment ($p_H\ge0.29$) and each lay below its MDE$_H$, so this test was underpowered. Against fixed designs the margins were smaller still: $0.006$ to
-$0.026$ over the feasible design ($p_H\ge0.25$; selection-aware intervals also included zero,
-Appendix~\ref{app:sensitivity}) and $0.001$ to $0.012$ over the diversity sampler ($p_H=1.000$). The registered policy did not detectably beat a fixed design.
+\subsection{RQ2: Does feedback help find variable tissue?}
+\label{sec:rq2}
+Detection is where feedback has the clearest route to helping, since a high local variance suggests that more variable tissue is
+near. With its registered settings, the local-variance policy found more targets with real than with permuted values, by $0.005$ to
+$0.063$ in recall as the budget grew from 2 to 20\%. It also found more than the feasible design, by $0.006$ to $0.026$, and barely more than the diversity sampler, by $0.001$ to $0.012$
+(Figure~\ref{fig:detect}, Tables~\ref{tab:q2abs} and~\ref{tab:q2}). None of these differences survived adjustment ($p\ge0.25$), and each was smaller than what the
+test could reliably detect.
 
-The absolute recalls show where the feedback effect came from (Table~\ref{tab:q2abs}). Random selection captures on
-average the budget fraction of the ROIs, every design stayed close to that rate, and the oracle reached 0.999 at
-20\%. At 20\%, the policy captured 0.278 of the ROIs with informative feedback but only 0.215 with permuted and 0.204
-with constant values, both below the feasible design (0.252), while the diversity sampler reached 0.266 without
-feedback. Without informative values the selection rule is a poor detector, and part of the feedback effect
-recovers that loss; the margin over constant feedback at 20\% was the only significant one ($+0.074$, $p_H=0.038$,
-secondary).
+The settings turned out to matter. When $\beta$ and $\ell$ were chosen for each study on the other studies, the policy beat the
+feasible design by $0.016$, $0.023$, and $0.049$ at budgets of 2, 5, and 10\% (adjusted $p=0.001$, $0.013$, and $0.013$), and by $0.064$ at
+20\% ($p=0.072$; Table~\ref{tab:s4}). Every study received the narrowest width on offer, which suggests that the registered one blurred over the structures of
+interest. The gain came from the values: with the same settings and constant values, the policy found $0.013$ to $0.118$ fewer
+targets (post hoc; adjusted $p<0.001$).
 
-The comparator matters as much as the policy. Against MI-greedy, whose detection recall
-never exceeded that of random selection, the policy gained $0.043$ and $0.078$ recall at 10 and 20\% ($p_H=0.043$;
-post hoc), which shows only that feedback beats chance-level placement. The ROI-seeking port did not improve on the
-coverage designs in stage 1 (Appendix~\ref{app:stage1}).
+The success has two limits. The first is the comparison. The diversity sampler, which reads no values, was not among
+the candidates for the feasible design, but it would have been the best of them. The tuned policy exceeded it by only $0.009$ to
+$0.050$, which was not significant (post hoc; adjusted $p=0.10$; Table~\ref{tab:s4posthoc}). Spreading measurements over
+different-looking tissue thus found nearly as many targets as following the values. The second is the size of the gain. At a 10\%
+budget random selection finds 10\% of the targets, the feasible design 12\%, and the tuned policy 17\%, although perfect
+knowledge would find about half. Every method missed most of the variable tissue.
 
-\begin{table}[t]
+\begin{figure}[t]
 \centering
-\caption{ROI-detection recall, mean over 22 slides. ``Random'' is the recall expected of random selection
-($n/N$ for $n$ of $N$ regions). The oracle profiles regions in order of true heterogeneity.}
-\label{tab:q2abs}
-\fittable{\small\input{generated/stage2_q2_abs.tex}}
-\end{table}
+\includegraphics[width=\textwidth]{fig_detection.pdf}
+\caption{Finding variable tissue on 22 slides. (a)~Recall, Eq.~(\ref{eq:recall}). (b)~Local-variance policy with real minus spoiled values: above zero, the values help.
+(c)~Local-variance policy minus fixed designs. ``Tuned'' settings were chosen on other studies. The comparisons with
+constant values and with the diversity sampler are post hoc. Bars are 95\% intervals resampling studies.}
+\label{fig:detect}
+\end{figure}
 
-\subsection{RQ3: Feedback on top of a fixed design}
-Because the selection rule rather than the feedback set the RQ1 deficit, RQ3 gives feedback the strongest starting
-point: a hybrid takes the first half or 80\% of its budget from the base design and spends only the rest on
-feedback, so it differs from that design only in the remainder. For reconstruction the hybrids recovered most of the
-residual policy's deficit, yet the 50\% hybrid remained below $k$-means at 0.5\% ($-0.036$ PCC, $p_H=0.006$), and from
-2\% upward every hybrid was within $0.007$ PCC of MI-greedy (Appendix Table~\ref{tab:s3} and Figure~\ref{fig:s3}). For
-detection every hybrid margin lay between $-0.003$ and $+0.006$ recall ($p_H\ge0.76$). These nulls are tight: at
-2--10\% the MDE$_H$ values were 0.004 to 0.017 PCC and 0.004 to 0.026 recall, so gains above about 0.02 PCC or 0.03
-recall would probably have been detected, although the detection MDE$_H$ widens to 0.035--0.068 at 20\%. Feedback spent
-after a strong fixed design therefore added no detectable gain.
+\subsection{RQ3: Does feedback add to a strong fixed design?}
+\label{sec:rq3}
+Since the rule, rather than the feedback, held the residual policy back, feedback might still help after a good start. The
+hybrids test this. For reconstruction they recovered most of the policy's deficit but never detectably beat the design they started from: the 50\% hybrid
+was still $0.036$ below it at a 0.5\% budget (adjusted $p=0.006$), and from 2\% upward all differences were within $0.007$
+(Figure~\ref{fig:recon}c, Table~\ref{tab:s3}). For detection all differences lay between $-0.003$ and $0.006$ in recall (adjusted
+$p\ge0.76$). These are informative null results, because at budgets of 2 to 10\% gains above about $0.02$ in correlation or $0.03$ in recall would probably have been
+detected.
 
-The hybrids did use their values. With permuted feedback they did worse at 2\%, by $0.016$ and $0.007$ PCC for the two
-reconstruction hybrids and $0.007$ recall for the 50\% detection hybrid (secondary, $p_H\le0.027$;
-Appendix~\ref{app:stage3}). Informative values thus recovered what the feedback phase lost and added nothing.
+The hybrids did react to the values, since permuted ones made them worse at a 2\% budget (secondary; adjusted $p\le0.027$).
+Feedback thus made up for what was lost by leaving the fixed design, and gained nothing beyond it.
 
-\subsection{RQ4: Batched and contiguous acquisition (exploratory)}
-Real platforms return measurements in batches, so RQ4 asks whether a detection advantage survives when the policy
-must choose several regions before seeing their values. In stage 1, at 10\% budget, the local-variance policy's
-margins over the hindsight benchmark of the coverage designs were $+0.021$, $+0.034$, and $+0.011$ for rounds of 1, 5,
-and 25 regions and $+0.024$ for contiguous blocks, none with $p_H<0.05$ (Appendix~\ref{app:stage1}). In stage 3, rounds of 5 regions did not reduce recall
-(0.150 and 0.288 at 10 and 20\%, against 0.137 and 0.278 one region at a time; Appendix Table~\ref{tab:batched}), and
-the margins over the base design and permuted feedback did not survive correction ($p_H\ge0.11$).
-Batching thus neither eroded nor established a detection advantage.
+\subsection{RQ4: Batches and larger regions}
+\label{sec:rq4}
+Real platforms return measurements in batches rather than one spot at a time. We therefore let the local-variance policy choose several regions before seeing any
+of their values, and separately pooled spots into 300\,$\mu$m tiles, closer to the size that region-based platforms capture. Rounds of 5 regions did not reduce recall
+($0.150$ and $0.288$ at budgets of 10 and 20\%, against $0.137$ and $0.278$ one at a time), but no advantage over fixed designs was
+established either (Appendices~\ref{app:stage1} and~\ref{app:stage3}). With tiles, no feedback policy beat the feasible design for either goal, and choosing in only two rounds was worse at 48 tiles ($-0.059$
+recall, adjusted $p=0.015$). Tiles leave few regions per slide, so only differences of about $0.04$ to $0.12$ could have been
+detected (Appendix~\ref{app:stage4}).
 
-\subsection{Stage 4 and robustness}
-\emph{Common evaluation set.} Earlier stages scored each policy on its own unprofiled regions, so policies were
-compared on different regions. Scoring every policy on the same withheld regions left the reconstruction conclusions
-unchanged (Table~\ref{tab:s4}): the residual policy stayed below the feasible design at 0.5, 1, and 2\%, by $0.082$,
-$0.062$, and $0.032$ PCC ($p_H\le0.012$), no margin above zero was established, MSE agreed
-(Appendix~\ref{app:stage4}), and the 50\% hybrid stayed within $0.019$ PCC of its base design.
+\subsection{What this means in practice}
+\label{sec:practice}
+For a laboratory that wants to reconstruct a slide, a fixed design is the sensible default: $k$-means on the image at the smallest budgets, MI-greedy
+or an even grid above. No feedback policy detectably improved on it, and it avoids waiting between measurements, a cost we did not even count. For
+finding variable tissue, a tuned feedback policy can beat the standard designs, but a diversity sampler comes close
+without any waiting. For developers of adaptive methods, our results suggest three checks: compare with the strongest fixed design for the same goal, diversity samplers included; rerun the
+method with spoiled values; and choose settings on other studies, since our own registered settings understated what the local-variance policy could do.
 
-\emph{Value of the measurements.} Permuted feedback can mislead a policy, so beating it does not show that the
-values added information; constant feedback cannot mislead. Against its constant-feedback version, a coverage rule,
-the local-variance policy gained $0.010$ to $0.096$ recall, significantly at 20\% ($p_H=0.012$), and the 50\%
-detection hybrid gained $0.020$ and $0.036$ at 5 and 10\% ($p_H\le0.022$; secondary), so for detection the values
-added information beyond coverage. For reconstruction this test is unavailable (Section~\ref{sec:ablations}), and the residual policy's margin over
-permuted feedback shrank on the common set to $0.011$--$0.017$ PCC at 0.5--2\%, none significant (descriptive), weaker
-evidence than in stage 2.
+\subsection{Limitations}
+\label{sec:limitations}
+Our experiments replay existing data. A chosen region returns its true value at once, without added noise or delay, which if anything favours
+feedback, and spots and tiles only approximate the regions that instruments capture. The targets are places of high
+local variance, not structures marked by a pathologist, so they can also reflect tissue edges or technical noise. The local-variance policy estimates nearly the same quantity that defines the
+targets, which again favours feedback.
 
-\emph{Tuning.} With its settings chosen for each
-held-out study on the other studies, the policy beat the feasible detection design by
-$0.016$, $0.023$, and $0.049$ recall at 2, 5, and 10\% ($p_H=0.001$, $0.013$, $0.013$) and by $0.064$ at 20\%
-($p_H=0.072$; Table~\ref{tab:s4}); every study received the grid's narrowest kernel (descriptive). By the registered
-rule, tuning therefore changed the detection conclusion. Post hoc checks (Appendix Table~\ref{tab:s4posthoc})
-support the gain but limit it: it held under a bootstrap that repeats both choices in every replicate (2--10\%) and
-against the policy's constant-feedback version at the tuned settings ($+0.013$ to $+0.118$, $p_H<0.001$), but with
-Holm over all 25 stage-4 primary margins only the 2\% margin stays below 0.05, and the diversity sampler, which would
-have been the feasible design for every study had it been a candidate, came within $0.009$ to $0.050$ recall
-($p_H=0.10$). Tuned feedback thus beat the registered fixed designs, but not detectably the strongest fixed design we
-evaluated.
+The two policies are hand-built, and only one was tuned. When predictions came from the location-aware imputer, the residual policy still chose its regions with the
+graph imputer, so a policy built around location remains to be tested. Reconstruction
+gains smaller than our strongest planted signal could have been missed. RQ1 therefore concerns these policies, not every possible one.
 
-\emph{Tiles.} Single spots are not a unit any platform selects, so we repeated the comparisons with 300\,$\mu$m
-tiles. No feedback policy beat the feasible design for either objective, and local-variance in two rounds fell
-below it at 48 tiles ($-0.059$ recall, $p_H=0.015$; Appendix~\ref{app:stage4}). These nulls are loose (MDE$_H$ 0.038 to
-0.117 PCC and 0.036 to 0.083 recall).
-
-\emph{Headroom.} A greedy reference with access to the true expression exceeded the best fixed design by $0.026$ to
-$0.166$ PCC on four slides at 0.5--2\%, though much of this gap may be optimism (descriptive;
-Appendix~\ref{app:stage4}).
-
-\emph{Robustness.} Further permutation seeds (Appendix~\ref{app:stage3}) and other evaluation gene sets
-(Appendix~\ref{app:hvg}) changed no conclusion; differences between platforms are confounded with study
-(Appendix~\ref{app:split}).
-
-\begin{table}[t]
-\centering
-\caption{Stage-4 primary margins, 22 slides: reconstruction on the common evaluation set and tuned detection.
-$\Delta$ with unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted within the registered family (12 common-set
-margins; 4 tuning margins).}
-\label{tab:s4}
-\fittable{\input{generated/stage4_main.tex}}
-\end{table}
-
-
-\subsection{Stage 5: a location-aware imputer}
-Every reconstruction result so far rests on the graph imputer, so stage 5 asks whether the conclusion changes when
-measurements also inform nearby tissue. The new imputer is not a weaker test: with feasible designs it was about as
-accurate as the graph imputer at 0.5--2\% (differences of $-0.010$ to $+0.020$ PCC) and more accurate at 5--20\%
-($+0.046$ to $+0.072$, significant after adjustment only at 20\%; descriptive, Appendix~\ref{app:stage5}).
-
-Under it, the residual policy's deficit was smaller, $0.031$ PCC at 0.5\% and at most $0.013$ at larger budgets, and no
-longer significant (Table~\ref{tab:s5}). The grid hybrid, which had gained on synthetic slides, fell below the feasible
-design at every budget, significantly at all but 1\%. It never beat the grid it starts from, and informative feedback changed
-its score by only $-0.010$ to $+0.004$ PCC relative to permuted feedback ($p_H=1.000$; secondary). The 50\%
-hybrid of stage 3 did not beat its base design either. No primary margin was positive, so by the registered rule the
-reconstruction conclusion holds under both imputers.
-
-\begin{table}[t]
-\centering
-\caption{Stage-5 primary margins (PCC) under the location-aware imputer, under which the feasible design is chosen
-again. Intervals and $p_H$ (over the 12 margins) as in Table~\ref{tab:s4}; MDE$_H$ at 80\% power and $\alpha=0.05/12$.}
-\label{tab:s5}
-\fittable{\input{generated/stage5_main.tex}}
-\end{table}
-
-\section{Discussion}
-
-\paragraph{Reconstruction.} The residual policy targets the imputer's own error and received exact measurements,
-yet it lost to a fixed design chosen without the target slide, a value-independent version of its rule lost by
-similar amounts, and feedback spent after a strong fixed design added nothing. The graph imputer
-could have hidden a benefit, since it passes little of a measurement to the tissue beside it, and the synthetic control
-shows that feedback can help once the imputer uses location. On the real slides it still did not, which suggests that
-the variation the image misses is too weak there or that these policies do not find it. For reconstruction, the selection
-rule mattered more than the feedback, as sensor-placement theory predicts when uncertainty depends on locations
-alone~\citep{krause2008near}, though a better feedback policy is not ruled out.
-
-\paragraph{Detection.} Detection is where feedback has the clearest route to helping, because each measurement shows
-where heterogeneity lies~\citep{garnett2012bayesian}, and the synthetic control confirmed that the simulator can
-register such a gain. On real slides, the tuned policy beat the registered designs and its own constant-feedback version, so the
-measured values contributed. Yet the diversity sampler, without
-feedback, came close enough that no policy detectably beat it, suggesting that broad coverage finds many of the
-heterogeneous regions. With every design near random selection and the oracle far above, the gain from feedback was
-small beside what all designs missed.
-
-\paragraph{Implications.} An adaptive method should be compared with the strongest fixed designs for
-its objective, diversity samplers included; with itself fed uninformative values; and with its
-settings chosen on held-out data, since our registered settings understated local-variance. Inference should treat
-studies, not slides, as the unit. For experimentalists, within simulated acquisition at 0.5--20\% of regions or
-12--48 tiles, two imputers, and computational endpoints, a fixed design is the practical default for reconstruction
-($k$-means at the smallest budgets, MI-greedy or grid above): it avoids the turnaround
-(whose cost we did not model) and won although simulated measurements are exact. For
-heterogeneous spots, a tuned feedback policy gained 0.02 to 0.05 recall at 2--10\% over the registered
-designs, but its estimated 0.01 to 0.03 over a diversity sampler was not detectable, so that sampler is the
-default. The tile-scale nulls are loose, so this advice rests mainly on spots.
-
-\paragraph{Limitations.} \emph{Simulation.} The simulator is retrospective: a revealed region returns its measured
-expression without noise, batch effects, or delay, which if anything favours feedback. Spots, 128\,$\mu$m HD
-pseudo-spots, and 300\,$\mu$m tiles approximate the units platforms select, and the batch and block
-runs validate no platform.
-
-\emph{Endpoints.} The ROIs are regions of high local variance, not annotated structures, and can mark tissue boundaries,
-mixtures of cell types, or technical noise as well as biological targets such as tumour margins. Local-variance
-estimates the same kind of statistic that defines the ROIs, and tuning moved its kernel toward their scale, so the
-detection comparisons favour feedback.
-
-\emph{Models and policies.} The graph imputer's hyperparameters, which also set the location-aware imputer's image
-features, were set on one of the 22 slides (excluding it changed no conclusion; Appendix~\ref{app:robust}); the $k$-NN and
-kriging comparisons rest on five slides. The feedback policies are hand-built heuristics, and only local-variance was
-tuned, for detection. In stage 5 the residual policy still chose regions with the graph imputer, so a policy that
-selects with a location-aware model remains untested. The real-slide control detected only strong injected variation, so
-weaker gains could have been missed. RQ1 thus concerns these policies, not any feedback policy.
-At the tuned kernel width a numerical floor affects local-variance's first few picks (Appendix~\ref{app:stage4}).
-SOFisher ran natively only on its own data.
-
-\emph{Inference.} All five stages used the same 22 slides, so later stages are not independent replications. The stage-2 ablation tests use one permutation.
-Multiplicity is controlled within each registered family; with Benjamini--Hochberg over all 99 primary margins,
-the tuned detection margins at 2--10\% and one stage-1 batched margin are the only positive ones
-(Appendix~\ref{app:ledger}). The plans were registered in our own repository, so their timing rests on commit records. The diversity
-sampler was a competitor, not a feasible-design candidate, which favours feedback in detection. Budgets above 20\%
-were not tested.
+All five stages used the same 22 slides, so later stages refine the earlier ones but do not replicate them. The graph
+imputer's settings were chosen on one of these slides; leaving it out changed no conclusion. Weighting studies equally did not either (Appendix~\ref{app:robust}).
+The adjustment for multiple comparisons applies within each registered family; across all 99 primary comparisons together, the tuned detection gains at 2 to 10\% and one
+batched comparison from stage 1 remain the only positive ones (Appendix~\ref{app:ledger}). Finally, the plans were registered in our own repository, so their timing rests on its commit
+records.
 
 \section{Conclusion}
-
-Across 22 human slides from 18 studies and five registered stages, the feedback policies we tested did not beat
-a well-chosen fixed design for reconstruction: the residual policy was significantly worse at small budgets, feedback added after that design did not help, and a
-location-aware imputer did not change this in favour of feedback. For heterogeneous regions, no policy detectably beat a diversity sampler without feedback, although with
-settings chosen on other studies the policy beat the registered fixed designs by 0.02 to 0.05 recall at 2--10\%. New adaptive methods should be judged
-against objective-matched fixed baselines and uninformative-feedback controls, with held-out tuning and study-level inference.
+\label{sec:conclusion}
+We asked whether letting each measurement guide the next leads to better choices of where to measure gene expression in a tissue
+slide. Across 22 slides from 18 studies it did not for reconstruction: under two prediction models, no feedback policy detectably beat a fixed design chosen on other studies, and feedback added after such a design brought nothing detectable. For finding variable tissue, tuned feedback found more than the standard fixed
+designs, but not detectably more than one that spreads measurements over different-looking tissue. For reconstruction, the rule for choosing regions mattered more than reacting to the values. Feedback may still pay where expression varies strongly in ways an image cannot show, and testing that on new slides, with policies built around location, is the natural next step.
 
 \paragraph{Reproducibility.} The supplementary material contains the code, results, registered plans, and scripts that
 regenerate every table and figure without the data; a public repository will be linked on acceptance.
+
+\paragraph{Use of AI.} AI tools were used for debugging and fixing the code, for plotting the diagrams and charts, and for
+assistance in writing the analysis code.
 
 \bibliographystyle{tmlr}
 \bibliography{references}
@@ -682,30 +585,118 @@ detection, four budgets) differ between the two analyses by a median of 0.015 (m
 two by less than 0.005 and one detection margin from $-0.050$ to $+0.015$. With seven slides the smallest attainable
 exact $p$-value is 0.016, so no earlier margin could have survived correction for 24 comparisons.
 
-\section{Configuration and implementation checks}
+\section{Methods in full}
 \label{app:repro}
 
-All values are fixed in \texttt{src/stare/config.py}. The imputer's hyperparameters were set during development
-on one prostate slide (TENX174, one of the 22) before any registered analysis and were not changed afterwards; the
-policies' hyperparameters were fixed before the stage in which each policy first appears.
+This appendix gives every formula and setting that Section~\ref{sec:methods} describes in words. All values are fixed in
+\texttt{src/stare/config.py}.
 
-Seeds: global 2021; random policy $\{0,\dots,4\}$; the stage-2 permutation uses the global seed, and stage 3 uses
-seeds 1 and 2 (1--4 for the repeated local-variance ablation). Imputer: image PCA 64, random Fourier features 512
-(median-heuristic bandwidth), ridge 10, graph $k=8$, 20 propagation steps, step size 0.5. $k$-NN imputer: $k=10$,
-joint image and space features. Location-aware imputer: for each gene, standardised over the profiled regions, a
-Gaussian process with kernel $(1-\tau)[(1-w)K_{\mathrm{image}}+wK_{\mathrm{space}}]+\tau I$, where $K_{\mathrm{image}}$
-is the cosine similarity of the graph imputer's random Fourier features and $K_{\mathrm{space}}$ a Mat\'ern-3/2 kernel
-of lengthscale 1, 2, 4, or 8 pitches; $w\in\{0,0.25,0.5,0.75,1\}$ and $\tau\in\{0.05,0.2,0.5,0.8,0.95\}$. Kriging: image PCA 64, ridge 10, residual $k=10$. Placement kernels: feature PCA 64,
-median-heuristic lengthscale, noise $10^{-2}$. Error-reduction and residual policies: neighbourhood 15; the residual
-policy uses 10 profiled neighbours and the 256 genes with the highest variance among profiled regions, a set chosen
-from measured values alone and wider than the 50 evaluation genes, which are defined on the whole slide and are
-unknown to any policy.
-Local-variance: spatial kernel width 0.1 of the slide diagonal, exploration weight 0.5. Hybrids: coverage fraction
-$f\in\{0.5,0.8\}$, rounded up. Grid hybrid: $f=0.5$, permutation seed 1. Stage-5 synthetic control: seeds 5000--5023, with 3000--3007
-used for development. Batched stage-3 runs: rounds of 5. Spiked control: 20 genes, 3 hotspots, radius 0.05
-of the diagonal, noise 0.1 of the reference standard deviation. Statistics: 5{,}000 bootstrap resamples; exact
-sign-flip enumeration over studies; MDE from 300 study resamples with 3{,}000 sign flips each, on a grid of 51
-effect sizes.
+\subsection{Imputers}
+\paragraph{Features.} The image vectors are centred and reduced to 64 principal components, each scaled to unit variance ($z_i$).
+Positions are scaled to the unit square ($\bar s_i$). The feature vector $f_i=(z_i,\bar s_i)$ defines ``most similar'' everywhere in the graph
+imputer and in the residual and error-reduction policies. Two regions are linked if either is among the other's 8 nearest in $f$.
+
+\paragraph{Graph imputer.} The image prediction uses 512 random Fourier features~\citep{rahimi2007random},
+\begin{equation}
+\phi_i=\sqrt{2/512}\,\cos(Wz_i+b),\qquad \phi_i^\top\phi_j\approx\exp\!\left(-\lVert z_i-z_j\rVert^2/2m^2\right),
+\end{equation}
+where the entries of $W$ are Gaussian with standard deviation $1/m$, those of $b$ are uniform on $[0,2\pi)$, and $m$ is the median distance among (at most 500) regions.
+With $\Phi$ and $Y$ the features and expression of the measured regions, the starting prediction of Eq.~(\ref{eq:graph}) is the ridge regression
+\begin{equation}
+\hat y^{(0)}_i=\phi_i^\top C\,\Phi^\top Y,\qquad C=\left(\Phi^\top\Phi+10\,I\right)^{-1}.
+\end{equation}
+The 20 steps of size $\tfrac12$ in Eq.~(\ref{eq:graph}) are fixed. These settings were chosen during development on one prostate slide (TENX174, one of the 22)
+before any registered analysis and were not changed afterwards.
+
+\paragraph{Location-aware imputer.} Each gene is standardised over the measured regions with their mean $\mu_g$ and standard deviation $\sigma_g$, giving $\tilde y_g$. For a setting $\theta=(w,\lambda,\tau)$,
+\begin{equation}
+K_\theta(i,j)=(1-\tau)\,k(i,j)+\tau\,\mathbf 1[i=j],\qquad
+k(i,j)=(1-w)\frac{\phi_i^\top\phi_j}{\lVert\phi_i\rVert\lVert\phi_j\rVert}+w\left(1+\tfrac{\sqrt3\,\delta_{ij}}{\lambda}\right)e^{-\sqrt3\,\delta_{ij}/\lambda},
+\end{equation}
+where $\delta_{ij}$ is the distance between regions in units of the slide's spot distance; the last term is a Mat\'ern-3/2 kernel. The grid is $w\in\{0,0.25,0.5,0.75,1\}$,
+$\lambda\in\{1,2,4,8\}$, and $\tau\in\{0.05,0.2,0.5,0.8,0.95\}$. The prediction averages over the grid,
+\begin{equation}
+\begin{gathered}
+\hat y_{ig}=\mu_g+\sigma_g\sum_\theta q_{\theta g}\,(1-\tau)\,k(i,M)\,K_\theta(M,M)^{-1}\tilde y_g,\\
+q_{\theta g}\propto \pi_\theta\left(\tfrac1n\,\tilde y_g^\top K_\theta(M,M)^{-1}\tilde y_g\right)^{-n/2}\left|K_\theta(M,M)\right|^{-1/2},
+\end{gathered}
+\end{equation}
+where $M$ is the set of $n$ measured regions. The weight $q_{\theta g}$ is the marginal likelihood with the signal variance at its maximum-likelihood value, and $\pi_\theta$ gives each $w$ the same total weight (settings with $w=0$ do not
+depend on $\lambda$ and count once). No policy reads this imputer.
+
+\paragraph{Other imputers.} On an earlier slide set we also used a nearest-neighbour imputer (mean of the 10 most similar measured regions in
+image and position) and a regression-kriging imputer~\citep{hengl2007regression} with 64 image components, ridge 10, and the mean residual of the 10 nearest measured regions
+(Appendix~\ref{app:imputers}).
+
+\subsection{Policies and designs}
+\label{app:policies}
+\paragraph{Residual policy.} Expression is standardised over the measured regions, and the $G'\le256$ genes that vary most among them are kept, a choice that uses measured values alone. The
+error of leaving region $j$ out of the ridge regression has a closed form~\citep{hastie2009elements}:
+\begin{equation}
+r_j=\frac1{G'}\sum_{g}\left(\frac{\tilde y_{jg}-\phi_j^\top C\,\Phi^\top\tilde Y_{\cdot g}}{1-\phi_j^\top C\,\phi_j}\right)^{2}.
+\end{equation}
+The first region is the one whose image is most similar to the others on average. With fewer than two (ten) measured regions, the mean in
+Eq.~(\ref{eq:res}) is replaced by 1 (taken over all of them).
+
+\paragraph{Error-reduction and maximum-uncertainty.} Error-reduction~\citep{roy2001toward} uses $a_i=\sum_{j\in Q_{15}(i)}u_j$. Maximum-uncertainty~\citep{lewis1994sequential} picks the most uncertain region, $a_i=u_i$. Because $u$ does not depend on measured values, both are fixed designs computed one region at a time; permuted
+values left the selections of error-reduction unchanged.
+
+\paragraph{Variance- and MI-greedy.} Both use a Gaussian process with kernel $\exp(-\lVert f_i-f_j\rVert^2/2m_f^2)$, $m_f$ the median distance~\citep{garreau2017large}, and noise variance 0.01.
+With $\operatorname{var}(i\mid S)$ the variance that remains at region $i$ once the regions in $S$ are measured, variance-greedy uses
+$a_i=\operatorname{var}(i\mid M_t)$ and MI-greedy
+\begin{equation}
+a_i=\frac{\operatorname{var}(i\mid M_t)}{\operatorname{var}(i\mid \text{all other regions})} .
+\end{equation}
+\citet{krause2008near} condition the denominator on the other \emph{unmeasured} regions only; ours conditions on all others, which lets it be computed once per slide.
+
+\paragraph{Other designs.} Grid: $a_i=\min_{j\in M_t}\lVert s_i-s_j\rVert$, starting at the centre. Diversity: the same rule with distances between vectors that join
+the unit-length image vector and $\bar s_i$. $k$-means: $n$ clusters of image vectors, the region nearest each centre, larger clusters first. One-shot: 8 clusters of image vectors, regions ranked by
+$z(1/\text{cluster size})+z(\text{distance to cluster centre})$, a simplification of the SpatialFinder diversity score without its cell classifier or pathologist labels. ROI-seeking (stage 1 only), after the SOFisher
+reward~\citep{li2026sofisher}: $a_i=z\big(\sum_{j\in M_t}\kappa_{ij}\,\tfrac1G\sum_g|y_{jg}-\bar y_g|\big)+0.5\,z(d_i)$, with $\kappa_{ij}$ the unnormalised weight of Eq.~(\ref{eq:var}) and
+$\bar y_g$ the mean over measured regions. The last two and the diversity sampler reimplement stated objectives, not the authors' trained models. Grid, $k$-means, and MI-greedy are the \emph{coverage designs} of the stage-1 analyses.
+The \emph{hindsight benchmark} is the best fixed design on each slide, chosen after seeing that slide's result, and is shown for reference only.
+
+\paragraph{Hybrids.} For a budget of $n$ regions, a hybrid takes the first $\lceil fn\rceil$, $f\in\{0.5,0.8\}$, from its base design, similar to the space-filling start of
+global optimisation~\citep{jones1998efficient}. The base design was chosen from stage-2 results: for reconstruction $k$-means at 0.5--1\% and MI-greedy at 2--20\%; for detection
+variance-greedy at 2--10\% and one-shot at 20\%. It was chosen on the same slides, which favours the baseline. The grid hybrid uses $f=0.5$.
+
+\subsection{Statistics}
+\label{app:stats}
+Intervals are percentile intervals over 5{,}000 resamples of studies. Intervals and tests target the mean over slides, so a study counts by its slides. Resampling as few as 18 studies can give
+intervals that are too narrow~\citep{cameron2008bootstrap}, so Appendix~\ref{app:robust} adds intervals obtained by inverting the sign-flip test. Intervals are not adjusted for multiplicity. The minimum detectable effect (MDE) is the smallest true mean
+difference found with 80\% power~\citep{cohen1988statistical}, estimated by simulation~\citep{arnold2011simulation} from 300 resamples of studies with 3{,}000 sign flips each on a grid of 51 effect sizes. MDE$_H$ uses the level $0.05/m$ for a
+family of $m$ comparisons, a conservative bound for Holm's procedure. An MDE describes power and does not establish equivalence~\citep{altman1995absence}. The sign-flip test assumes that the signs of the study
+sums are exchangeable, which holds only approximately for the feasible design, whose choice for each study uses the other 17; Appendix~\ref{app:sensitivity} addresses this.
+
+\subsection{Planted signals}
+\label{app:planted}
+\paragraph{First synthetic slides.} $20\times20$ regions with spatially clustered structure that the image cannot predict; 8 slides per setting, 10\% budget, nearest-neighbour imputer. We varied the size
+of the hidden structure (reconstruction) and the strength $a_{\mathrm{ROI}}$ with which target regions show in expression (detection). Margins are over the better of grid and $k$-means on each slide, and for detection also
+random selection.
+
+\paragraph{Hotspots on real slides (stage 2).} We added 20 genes with three hotspots of radius 5\% of the slide's diagonal, in the manner of simulated spatially variable genes~\citep{svensson2018spatialde}, with standard deviation
+$a_{\mathrm{spike}}\in\{0,1,2\}$ times the median of the slide's top-50 genes, and noise of 0.1 times that median. The success criterion, set in advance, was that the residual policy beats the feasible design at $a_{\mathrm{spike}}=2$ with an interval excluding zero.
+
+\paragraph{Stage 5.} In 24 new synthetic slides of $30\times30$ regions, expression inside two discs varied over 1 or 1.5 spot distances with strength $a_{\mathrm{hid}}$, unpredictably from the image. Success required the grid hybrid to
+beat the best fixed design on each slide at $a_{\mathrm{hid}}=3$ and not at 0. On the real slides, 20 genes with such variation were added at $a_{\mathrm{inj}}\in\{2,4,8\}$ times the median used above; success required the grid hybrid to
+beat the grid at any strength with $p_H<0.05$.
+
+\subsection{Protocols of stages 4 and 5}
+\label{sec:s4methods}
+\emph{Common test regions}: a fixed random 20\% of each slide was withheld from selection, and every policy was scored on it by PCC and mean squared error (MSE); budgets count all regions.
+\emph{Tiles}: spots were pooled into 300\,$\mu$m squares with at least three spots (mean expression and image vector); budgets were 12, 24, and 48 tiles; the targets were the 20\% of
+tiles with the highest variance of the top-50 genes among their spots; policies ran one tile at a time or in 2 or 4 rounds, with 20\% of tiles withheld for reconstruction.
+\emph{Tuning}: under the stage-2 protocol, local-variance ran with $\beta\in\{0.25,0.5,1,2\}$ and $\ell\in\{0.05,0.1,0.2\}$ of the slide diagonal, and each study received the setting with the best mean recall on the other studies.
+\emph{Headroom}: on four slides, a greedy selection using the true expression gave an optimistic reference (Appendix~\ref{app:stage4}).
+Stage 5 scored policies with the location-aware imputer on the same common test regions. Policies that consult an imputer still consulted the graph imputer, so only the scoring changed. With constant values the grid hybrid
+simply continues the grid. It was chosen because it gained on synthetic development slides.
+
+\subsection{Seeds and implementation checks}
+The global seed is 2021; random selection uses $\{0,\dots,4\}$. The stage-2 permutation uses the global seed, stage 3 uses
+seeds 1 and 2 (1--4 for the repeated local-variance ablation), and stages 4 and 5 use seed 1. The stage-5 synthetic slides use seeds 5000--5023, with 3000--3007
+used for development. Batched stage-3 runs use rounds of 5. The policies' settings were fixed before the stage in which each policy first appears.
+
+Every prediction, selection, and scoring formula in Section~\ref{sec:methods} and this appendix, and the sign-flip test, was also programmed directly from its definition and gave the same values as the code that produced the results.
 
 The code for the larger slides replaces dense distance computations with sparse and incremental ones; a 132-run check
 (11 policies, 3 imputers, 2 slide sizes, 2 budgets) reproduced the original code's selections and scores exactly. In
@@ -807,6 +798,17 @@ sign-flip $p$). Post hoc.}
 \section{Stage-2 accuracy, margins, and secondary family}
 \label{app:secondary}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_stage2.pdf}
+\caption{Stage-2 margins over 22 slides, mean and unadjusted 95\% CI resampling studies. (a) Reconstruction margin
+over the feasible design. (b) Detection-recall margin of the local-variance policy over its permuted-feedback
+version, the feasible design, and the diversity sampler. (c) Hotspot control: residual policy minus feasible design
+by spike amplitude.}
+\label{fig:main}
+\end{figure}
+
+
 \begin{table}[H]
 \centering
 \caption{Reconstruction accuracy (PCC over the top-50 genes on unprofiled regions), mean over 22 slides. ``Feasible''
@@ -815,6 +817,19 @@ perm.'' is the residual policy given permuted feedback.}
 \label{tab:q1abs}
 \fittable{\input{generated/stage2_q1_abs.tex}}
 \end{table}
+
+\begin{table}[H]
+\centering
+\caption{ROI-detection recall, mean over 22 slides. ``Random'' is the recall expected of random selection
+($n/N$ for $n$ of $N$ regions). The oracle profiles regions in order of true heterogeneity.}
+\label{tab:q2abs}
+\fittable{\small\input{generated/stage2_q2_abs.tex}}
+\end{table}
+
+At 20\%, local-variance with constant values fell below the feasible design, so part of the feedback effect recovers what the rule
+alone loses; the margin over constant values was significant only there ($+0.074$, $p_H=0.038$, secondary). Against MI-greedy, whose detection recall
+never exceeded that of random selection, the policy gained $0.043$ and $0.078$ recall at 10 and 20\% ($p_H=0.043$; post hoc), which shows only that
+feedback beats chance-level placement.
 
 \begin{table}[H]
 \centering
@@ -922,6 +937,19 @@ random candidates, the region that most increases held-out PCC computed with the
 evaluation score), and Table~\ref{tab:s4posthoc} the post hoc checks of the tuned
 policy.
 
+\begin{table}[H]
+\centering
+\caption{Stage-4 primary margins, 22 slides: reconstruction on the common evaluation set and tuned detection.
+$\Delta$ with unadjusted 95\% CI resampling studies; $p_H$ Holm-adjusted within the registered family (12 common-set
+margins; 4 tuning margins).}
+\label{tab:s4}
+\fittable{\input{generated/stage4_main.tex}}
+\end{table}
+
+Beyond the results in the main text, MSE agreed with PCC on the common test regions, and the 50\% hybrid stayed within $0.019$ PCC of its base design. With its registered settings the local-variance
+policy gained $0.010$ to $0.096$ recall over its constant-feedback version, significantly at 20\% ($p_H=0.012$), and the 50\% detection hybrid gained $0.020$ and $0.036$ at 5 and 10\% ($p_H\le0.022$; secondary).
+The tuned margins over the feasible design held under a bootstrap that repeats both choices in every replicate (2--10\%), but with Holm over all 25 stage-4 primary margins only the 2\% margin stays below 0.05.
+
 \paragraph{Constant feedback at the tuned kernel width.} Under constant feedback the local-variance term should be
 zero everywhere, which would make the constant version identical for every exploration weight and kernel width, so
 that the stage-2 constant run would serve as the control for every tuned setting. The policy, however, divides
@@ -981,8 +1009,15 @@ Table~\ref{tab:s5secondary} gives the secondary family. Table~\ref{tab:s5abs} co
 selections; the location-aware imputer placed about half of its structured kernel weight on physical distance. It
 selected $k$-means as the feasible design at 0.5\%, $k$-means or MI-greedy at 1\%, MI-greedy at 2--5\%, and grid at
 10--20\%. On every slide the graph-imputer scores reproduced those of stage 4 to within
-$3\times10^{-7}$ PCC. Over the slides, the share of the graph imputer's edges joining regions within two
-pitches ranged from 2\% to 26\%.
+$3\times10^{-7}$ PCC. On average 16\% of the graph imputer's edges join regions within two pitches (0.4\% of random pairs do; range over slides 2\% to 26\%), and the median edge spans about 9 pitches.
+
+\begin{table}[H]
+\centering
+\caption{Stage-5 primary margins (PCC) under the location-aware imputer, under which the feasible design is chosen
+again. Intervals and $p_H$ (over the 12 margins) as in Table~\ref{tab:s4}; MDE$_H$ at 80\% power and $\alpha=0.05/12$.}
+\label{tab:s5}
+\fittable{\input{generated/stage5_main.tex}}
+\end{table}
 
 \begin{table}[H]
 \centering
@@ -1131,7 +1166,7 @@ Random & non-adaptive & uniform & reference \\
 Grid & non-adaptive & farthest-point cover in space & feasible-design candidate \\
 $k$-means & non-adaptive & region nearest each centroid of image embeddings & feasible-design candidate \\
 Variance-greedy & non-adaptive & greedy GP posterior variance & feasible-design candidate \\
-MI-greedy & non-adaptive & greedy GP mutual information & feasible-design candidate \\
+MI-greedy & non-adaptive & greedy GP mutual information (simplified) & feasible-design candidate \\
 One-shot & non-adaptive & rare-cluster ranking of image embeddings & feasible-design candidate \\
 Diversity & non-adaptive & farthest-point cover in image and space & competitor (SCR$^2$-ST objective) \\
 Error-reduction & sequential fixed & imputer uncertainty of neighbours & reconstruction \\

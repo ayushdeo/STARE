@@ -1,5 +1,5 @@
 """
-Writes the stage-1 tables, Figure 2, the slide table, and the appendix tables (paper/generated/,
+Writes the stage-1 tables, Figure 3, the slide table, and the appendix tables (paper/generated/,
 paper/*.pdf) from the result files.  Run: python -u scripts/tables_stage1.py
 """
 import os, sys, json, shutil
@@ -277,8 +277,8 @@ for key, col, lab, mk in [("oracle_vs_bestcover", GREY, "oracle", "D"), ("error_
     mean = [r["mean"] for r in m]
     ax.errorbar([float(e) for e in ells], mean, yerr=[[r["mean"] - r["ci95"][0] for r in m], [r["ci95"][1] - r["mean"] for r in m]],
                 color=col, marker=mk, ms=4, capsize=2, elinewidth=1, label=lab)
-ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel("structure correlation length (regions)")
-ax.set_ylabel(r"$\Delta$ PCC vs hindsight benchmark"); ax.set_title("(a) Synthetic reconstruction", loc="left", fontsize=8.5)
+ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel("size of hidden structures (regions)")
+ax.set_ylabel("difference in correlation"); ax.set_title("(a) Reconstruction, first setting", loc="left", fontsize=8.5)
 ax.legend(fontsize=6.5, loc="center right")
 ax = axes[1]
 al = [str(a) for a in dc["alphas"]]
@@ -287,8 +287,8 @@ for key, col, lab, mk in [("local_variance_vs_bestcover", C2, "local-variance", 
     mean = [r["mean"] for r in m]
     ax.errorbar([float(a) for a in al], mean, yerr=[[r["mean"] - r["ci95"][0] for r in m], [r["ci95"][1] - r["mean"] for r in m]],
                 color=col, marker=mk, ms=4, capsize=2, elinewidth=1, label=lab)
-ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel(r"ROI amplitude $a_{\mathrm{ROI}}$")
-ax.set_ylabel(r"$\Delta$ ROI recall vs hindsight benchmark"); ax.set_title("(b) Synthetic detection", loc="left", fontsize=8.5)
+ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xlabel(r"signal strength $a_{\mathrm{ROI}}$")
+ax.set_ylabel("difference in recall"); ax.set_title("(b) Detection", loc="left", fontsize=8.5)
 ax.legend(fontsize=6.5, loc="upper left")
 ax = axes[2]
 s5 = {(r["ell"], r["amp"], r["imputer"]): r for r in J("stage5_control.json")["summary"] if r["margin"] == "grid_lv - best fixed"}
@@ -301,9 +301,9 @@ for imp, ell, col, lab, mk, ls in [("spatial_gp", 1.0, C2, "location-aware, leng
     mean = [r["mean"] for r in m]
     ax.errorbar(amps, mean, yerr=[[r["mean"] - r["ci95"][0] for r in m], [r["ci95"][1] - r["mean"] for r in m]],
                 color=col, marker=mk, ls=ls, ms=4, capsize=2, elinewidth=1, label=lab)
-ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xticks(amps); ax.set_xlabel(r"hidden amplitude $a_{\mathrm{hid}}$")
+ax.axhline(0, color=GREY, lw=0.8, ls="--"); ax.set_xticks(amps); ax.set_xlabel(r"signal strength $a_{\mathrm{hid}}$")
 ax.set_ylim(-0.075, 0.165)
-ax.set_ylabel(r"$\Delta$ PCC vs best fixed design"); ax.set_title("(c) Grid hybrid, by imputer", loc="left", fontsize=8.5)
+ax.set_ylabel("difference in correlation"); ax.set_title("(c) Reconstruction, grid hybrid", loc="left", fontsize=8.5)
 ax.legend(fontsize=6, loc="upper left")
 fig.savefig(PAPER / "fig_controls.pdf"); fig.savefig(ROOT / "figures" / "fig_controls.png", dpi=200)
 print(f"[write] {PAPER / 'fig_controls.pdf'}")
